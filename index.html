@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fordonskoll</title>
+<meta name="theme-color" content="#0b7f86">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fordonskoll">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>body{background:#fff}</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a phone app for municipal crews, shown to colleagues and IT
+   IDEA the crew's own tool: turquoise brand colour, high-vis orange for faults, big gloved-thumb buttons
+   PICTURE the app itself, complete, on the phone
+   COLOUR white ground, park green header, high-vis orange for FEL, signal green for OK
+   TYPE Barlow Semi Condensed (road-sign lettering) + Barlow
+   LAYOUT phone: app full width; laptop: app column with a short test guide beside it */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#121513);--page:light-dark(#e9ece8,#0b0d0c);--ink:light-dark(#16201a,#e8ede9);--mut:light-dark(#5b665f,#9aa59e);--line:light-dark(#dbe0dc,#2b322e);--panel:light-dark(#f3f5f2,#1b201d);--green:light-dark(#0b7f86,#108f97);--green2:light-dark(#dff2f3,#0f3336);--ok:light-dark(#21804a,#3fb36d);--fel:light-dark(#d9480f,#ff7a3d);--fel2:light-dark(#fdeadf,#3a1f12);--warn:light-dark(#b57900,#f0b43a);--warn2:light-dark(#fbf1d9,#33290f);--onc:#fff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;letter-spacing:-.01em;margin:0}
+.shell{display:flex;justify-content:center;gap:40px;align-items:flex-start}
+.aside{display:none}
+@media(min-width:960px){.aside{display:block;position:sticky;top:0;width:300px;padding:48px 0;color:var(--ink)}.app{box-shadow:0 0 0 1px var(--line)}}
+.aside h2{font-size:34px;margin-bottom:10px}
+.aside p,.aside li{color:var(--mut);font-size:15px}
+.aside ol{padding-left:20px;margin:12px 0}
+.aside li{margin:6px 0}
+.app{width:100%;max-width:480px;min-height:100svh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.top{position:sticky;top:0;z-index:20;background:var(--green);color:var(--onc);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;min-height:56px}
+.top h1.hplate{position:absolute;left:50%;transform:translateX(-50%);margin:0;overflow:visible;flex:none}.top .hplate+.rolebtn{margin-left:auto}.top .hplate .plate{height:40px;font-size:23px}
+.top h1{font-size:25px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;color:inherit;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;cursor:pointer;flex:none}
+.ib:hover{background:rgba(255,255,255,.12)}
+.ib svg{width:24px;height:24px}
+.rolebtn{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;flex:none}
+main{flex:1;padding:14px 14px 24px}
+.tabs{position:sticky;bottom:0;z-index:20;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{background:none;border:0;padding:8px 2px 9px;display:grid;justify-items:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--mut);cursor:pointer;position:relative}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{color:var(--green)}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--fel);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{flex:1;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:16px;min-height:38px}
+.sbtn{margin-left:auto;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--bg);display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:none}
+.sbtn svg{width:20px;height:20px}
+.list{display:grid;gap:8px}
+.veh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;text-align:left;width:100%}
+.veh:hover{border-color:var(--mut)}
+.plate{display:inline-flex;align-items:center;gap:8px;max-width:132px;min-width:98px;height:38px;padding:0 10px 0 0;overflow:hidden;white-space:nowrap;font-family:"Barlow Semi Condensed";font-weight:600;font-size:21px;letter-spacing:.6px;color:#111;background:#fff;border:1.5px solid #111;border-radius:5px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.plate::before{content:'S';align-self:stretch;flex:none;width:15px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;background:#1d4fa8;color:#fff;font-family:Barlow;font-size:10px;font-weight:700;letter-spacing:0}
+.plate.nr{background:var(--panel);border-color:var(--line);border-radius:8px;padding:0 10px;justify-content:center;font-weight:700;color:var(--ink)}.plate.nr::before{display:none}
+.plate.sm{height:26px;min-width:0;font-size:15px;gap:5px;padding-right:6px;border-width:1px;border-radius:4px;vertical-align:middle}.plate.sm::before{width:10px;font-size:7px;padding-bottom:2px}
+.plate.lg{height:44px;font-size:26px;max-width:none;padding-right:14px;gap:10px}.plate.lg::before{width:18px;font-size:12px}
+.veh b{display:block;font-weight:700;font-size:17.5px;line-height:1.2;color:var(--ink)}
+.veh>span:nth-child(2){min-width:0;overflow-wrap:anywhere}.veh small{display:block;line-height:1.35;margin-top:2px}
+.veh>.plate,.veh>.kk,.veh>.av{grid-row:span 2;align-self:center}
+.veh>.pill{grid-column:2;grid-row:2;justify-self:start;margin-top:5px}
+.veh small,.mut{color:var(--mut);font-size:14.5px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--green2);color:var(--ok)}
+.p-fel{background:var(--fel2);color:var(--fel)}
+.p-warn{background:var(--warn2);color:var(--warn)}
+.p-off{background:var(--fel);color:#fff}
+.hero{background:var(--green);color:#fff;margin:-14px -14px 14px;padding:6px 16px 20px}
+.hero h2{font-size:34px;margin:4px 0 2px}
+.hero .htop{display:flex;align-items:center;justify-content:space-between;gap:10px}.hero .htop h2{min-width:0}.hero .htop .pill{flex:none;font-size:15px;padding:4px 12px}
+.hero .who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.hero .who>div{background:rgba(255,255,255,.16);border-radius:12px;padding:6px 12px;min-width:0}.hero .who small{display:block;font-size:12.5px;opacity:.85}.hero .who b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .meta{opacity:.9;font-size:16px}
+.stat{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:9px 12px;border-radius:10px;font-weight:700;font-size:17px;cursor:default;user-select:none}.stat i{width:12px;height:12px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.st-grn{background:#3ddc6f;color:#0b3d1c}.st-yel{background:#ffd23f;color:#4a3500}.st-red{background:#e5484d;color:#fff}
+.hero .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.hero .pill{background:rgba(255,255,255,.16);color:#fff}
+.hero .pill.p-off{background:var(--fel)}
+.meter{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(0,0,0,.18);border-radius:12px;padding:10px 12px;margin-top:14px}
+.meter strong{font-family:"Barlow Semi Condensed";font-size:24px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer;background:var(--panel);border:1px solid var(--line);min-height:46px}
+.btn.pri{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.fel{background:var(--fel);color:#fff;border-color:var(--fel)}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:14px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.hero .btn{background:#fff;color:var(--green);border:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.big{display:grid;gap:6px;align-content:start;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-height:96px}
+.big svg{width:28px;height:28px;color:var(--green)}
+.big b{font-family:"Barlow Semi Condensed";font-size:22px;line-height:1.1}
+.big small{font-size:14px;color:var(--mut)}
+.big.felb{background:var(--fel);border-color:var(--fel);color:#fff}
+.big.felb svg,.big.felb small{color:#fff}
+.big.due{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.big.late small{color:var(--fel);font-weight:600}
+.sec{margin:18px 0 8px;font-size:22px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.banner{border-radius:12px;padding:12px 14px;margin-bottom:14px;background:var(--fel2);color:var(--fel);font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner span{font-weight:500;color:var(--ink)}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.item.dev{border-color:var(--fel);background:var(--fel2)}
+.item.done{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.item h3{font-family:Barlow;font-size:18px;font-weight:700;letter-spacing:0;line-height:1.3;margin-bottom:10px}
+.item .own{font-size:12px;font-weight:600;color:var(--green);background:var(--green2);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.ans{display:flex;flex-wrap:wrap;gap:8px}
+.ans button{flex:1 1 auto;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer;padding:6px 12px}
+.ans button.sel-ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.ans button.sel-mid{background:var(--warn);border-color:var(--warn);color:#fff}
+.ans button.sel-fel{background:var(--fel);border-color:var(--fel);color:#fff}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label,.lbl{font-weight:600;font-size:15px}
+input[type=text],input[type=number],input[type=email],input[type=date],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
+textarea{min-height:80px;resize:vertical}
+.photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.thumb{width:84px;height:64px;border-radius:8px;object-fit:cover;border:1px solid var(--line);display:block;overflow:hidden;flex:none}
+.thumb svg{width:100%;height:100%;display:block}
+.sticky{position:sticky;bottom:0;z-index:15;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center}
+.sticky .prog{flex:1;font-size:14px;color:var(--mut)}
+.bar{height:6px;background:var(--panel);border-radius:3px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rows>*{padding:12px 0;border-bottom:1px solid var(--line)}
+.rows>*:last-child{border-bottom:0}
+.sw{position:relative;width:48px;height:28px;flex:none;appearance:none;-webkit-appearance:none;background:var(--line);border-radius:999px;cursor:pointer;margin:0;transition:background .15s}
+.row>span:has(>.sw){flex:none;justify-content:flex-end}.row>span:first-child:not(:has(>.sw)){flex:1 1 auto}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sw:checked{background:var(--ok)}
+.sw:checked::after{left:23px}
+.kk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--panel);font-weight:700;font-size:13px;flex:none;border:1px solid var(--line)}
+.fel{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.fel p{margin:6px 0 4px}.fel .ftit{font-size:18px;font-weight:700;line-height:1.25}.fel .fobj{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14.5px;font-weight:600;color:var(--ink)}.fel>div{min-width:0}.fel>.thumb{width:64px;height:56px}.fel .row .ftit{flex:1;min-width:0}.fel .row .pill{flex:none}
+.log{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.log time{font-weight:600;font-size:14px;color:var(--mut)}
+.scrim{position:fixed;inset:0;background:rgba(10,15,12,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));max-height:88svh;overflow:auto}
+.sheet h2{font-size:24px;margin-bottom:6px}
+.sheet .acts{display:grid;gap:8px;margin-top:16px}
+.roleopt{display:block;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-top:8px;cursor:pointer}
+.roleopt.on{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:var(--green2)}
+.roleopt b{display:block;font-size:17px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;z-index:60;font-weight:600;max-width:min(440px,calc(100% - 32px));box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.empty{text-align:center;color:var(--mut);padding:28px 10px}
+.note{font-size:13.5px;color:var(--mut);margin-top:6px}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:40px;height:40px;border-radius:50%;background:var(--green2);color:var(--green);display:grid;place-items:center;font-weight:700;flex:none}
+.locs{display:flex;flex-wrap:wrap;gap:6px}
+.mrow{flex:1 1 auto;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font:inherit}.mrow b{font-weight:600}
+.autosave{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--green);font-weight:600;margin:0 0 10px}
+.savedchip{position:fixed;top:66px;left:50%;transform:translate(-50%,-30px);opacity:0;z-index:60;background:var(--ok);color:#fff;font-weight:700;padding:7px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:.2s;pointer-events:none}.savedchip.on{opacity:1;transform:translate(-50%,0)}
+.infobox{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--green2);color:var(--ink);font-size:15px;line-height:1.4}.infobox svg{color:var(--green);margin-top:1px}
+.lamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.lamp{display:grid;justify-items:center;gap:4px;padding:10px 4px 8px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:#b7791f;cursor:pointer;font-size:12.5px;font-weight:600;line-height:1.2;text-align:center}.lamp span{color:var(--ink)}.lamp.on{border-color:var(--fel);background:var(--fel2);color:var(--fel)}
+.carmap{display:block;width:100%;height:auto;touch-action:manipulation}.carmap.pick{cursor:crosshair}.bigph .thumb{width:100%;height:auto;max-height:260px;aspect-ratio:4/3}.bigph svg{height:100%}
+.tag{font-size:12.5px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.tpl-row{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.tpl-row.act{background:var(--green2);border-color:var(--green)}
+.tpl-row.off{opacity:.7}
+.tpl-row.press{transform:scale(.98);transition:transform .5s}
+.tlist{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.swr{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.swr:last-child{border-bottom:0}
+.swdel{position:absolute;right:0;top:0;bottom:0;width:96px;background:var(--fel);color:#fff;border:0;font-weight:700;cursor:pointer}
+.swc{position:relative;background:var(--bg);padding:11px 8px 11px 14px;display:flex;gap:8px;align-items:center;touch-action:pan-y;transition:transform .2s;user-select:none}
+.swc.drag{transition:none}
+.swc.open{transform:translateX(-96px)}
+.swc>span{flex:1}
+.mailtag{font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:6px;padding:1px 6px}
+</style>
+
+<div class="shell">
+  <aside class="aside">
+    <h2>Fordonskoll</h2>
+    <p>Klickbar prototyp för Driften Gata &amp; parker. All data är påhittad och sparas bara i den här webbläsaren.</p>
+    <p><b style="color:var(--ink)">Testa så här</b></p>
+    <ol>
+      <li>Öppna ett fordon och gör en veckokontroll. Välj FEL på en punkt utan foto och se påminnelsen.</li>
+      <li>Byt person uppe till höger. Erik ser sina egna fordon först och övriga under en avgränsare. Johan (servicegrupp) ser bara skadekontrollen.</li>
+      <li>Som Anna (Admin): Mer → Användare, klicka på en person och ändra kontaktuppgifter, behörigheter och kopplade fordon.</li>
+      <li>Kolla Att göra och Underhåll för påminnelser på datum och drifttimmar.</li>
+      <li>Markera ett fordon ur drift och se mejlet till Admin under Mer.</li>
+    </ol>
+    <p>Bäst i mobilen: öppna samma länk där.</p>
+  </aside>
+  <div class="app" id="app"></div>
+</div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+
+<script>
+{
+/* ---------- ikoner ---------- */
+const I={
+truck:'<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+todo:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',
+alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',
+week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/>',
+month:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',
+year:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v5M10 15l2-2"/>',
+hist:'<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/>',book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+dmg:'<path d="M5 18H3.5a1 1 0 0 1-1-1v-3.5l1.8-3.8A1.5 1.5 0 0 1 5.7 8.8H12l3 3.7h4.5A2 2 0 0 1 21.5 14.5V17a1 1 0 0 1-1 1H19M9 18h6"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M7 12.5h3"/><path d="M18 1.8v2.6M21.6 3.4l-1.9 1.8M14.4 3.4l1.9 1.8M22.5 7.5h-2.4"/>',
+gear:'<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+tpl:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/>',
+gauge:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/>',
+tool:'<path d="M3 21l7-7M14 4l6 6-8 8-6-6z"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',find:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',sort:'<path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/>',
+org:'<rect x="4" y="3" width="10" height="18" rx="1"/><path d="M14 9h6v12h-6M7 7h2M7 11h2M7 15h2M17 13h1M17 17h1"/>'
+};
+const ic=(n,s)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"${s?` style="${s}"`:''}>${I[n]}</svg>`;
+
+/* ---------- datum ---------- */
+const DAY=864e5;
+const today=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
+const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>new Date(d.getTime()+n*DAY);
+const addM=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x};
+const diff=d=>Math.round((d-today)/DAY);
+const MON=['jan','feb','mars','apr','maj','juni','juli','aug','sep','okt','nov','dec'];
+const WD=['sön','mån','tis','ons','tors','fre','lör'];
+const fd=d=>{d=typeof d==='string'?pd(d):d;return d.getDate()+' '+MON[d.getMonth()]+(d.getFullYear()!==today.getFullYear()?' '+d.getFullYear():'')};
+const fdw=d=>{d=typeof d==='string'?pd(d):d;return WD[d.getDay()]+' '+fd(d)};
+const rel=n=>n===0?'i dag':n===1?'i morgon':n===-1?'i går':n<0?`${-n} dagar sedan`:`om ${n} dagar`;
+const nf=n=>Math.round(n).toLocaleString('sv-SE');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- mallar (från planens flik Checklistor) ---------- */
+const OKMID=['Slitna','Fyllt på','Justerat','Rengjort','Befintlig skada','Ny skada anmäld'];
+const lightV=o=>o&&o.kind==='fordon'&&/personbil|skåpbil|minibuss|flakbil/i.test((o.type||'')+' '+o.name);
+const lightT=t=>lightV({kind:'fordon',type:t,name:''});
+const SHOWK=o=>[['V','Veckokontroll'],['M','Månadskontroll'],['Å','Årskontroll'],['S','Skadekontroll'],['meter',!o||o.unit==='km'?'Mätarställning':'Drifttimmar'],['nr','Internnummer']];
+const isDmgItem=i=>i.a.includes('Skador finns')||i.a.includes('Skada');const dmgCatFor=i=>/däck/i.test(i.t)?'d3':'d1';let savedRun=null;
+const it=(id,t,a,k)=>({id,t,a:a.split('|'),k});
+const BASE=[
+it('mat','Mätarställning eller drifttimmar','VAL','V'),
+it('kaross','Skador på kaross och glas','OK inga skador|Skador finns','V'),
+it('belys','Belysning, blinkers, bromsljus','OK|FEL','V'),
+it('varnljus','Varningsljus (blixtljus, rotorljus)','OK|FEL','V'),
+it('spolar','Spolarvätska','OK|Fyllt på|FEL','V'),
+{...it('torkar','Torkarblad','OK|Slitna|Trasigt','V'),info:{Slitna:'För att rengöra torkarbladen, torka av dem med koncentrerad spolarvätska på en trasa eller torkpapper. Torkarbladen byts vid varje service och oftast är de bara smutsiga.\n\nOm rengöring inte hjälper, kontakta Fordonsenheten.',Trasigt:'Du kan själv köpa nya torkarblad hos Mekonomen på Kilenvägen. Uppge bilens registreringsnummer{reg} och ref. 365530.\n\nAlternativt kontakta Fordonsenheten.'}},
+it('dack','Däck, skador','OK inga skador|Skador finns','V'),
+{...it('bransle','AdBlue','OK|Fyllt på|FEL','V'),drv:'diesel'},
+it('broms','Bromsar, funktionstest, missljud','OK|FEL','V'),
+it('instr','Instrumentpanel, varningslampor','Inga varningar|Varningslampa lyser','V'),
+{...it('monster','Däckkontroll','Samtliga däck över 5 mm|Något däck under 5 mm|Skada','M'),d:'Kontrollera mönsterdjup (min. sommar 1,6 mm / vinter 3 mm) och skador på däck och fälgar.'},
+it('lufttryck','Lufttryck i däck','OK|Justerat|FEL','M'),
+it('olja','Motorolja','OK|Fyllt på|FEL','M'),
+it('kylar','Kylarvätska','OK|FEL','M'),
+it('batteri','Batteri, laddning','Laddning OK|Laddning FEL','M'),
+it('sakerhet','Varningstriangel, förbandslåda, brandsläckare','Finns|Saknas','M'),
+it('stad','Städning hytt','OK|Behöver städas','M'),
+it('brandsl','Brandsläckare, kontrolldatum','OK|Utgånget','Å')];
+const MT=(n,u,e,o={})=>({n,u,e,...o});
+const ROADM=[MT('Service enligt serviceplan','ar',1,{to:'fa'}),MT('Besiktning','ar',1,{to:'fa'}),MT('Däckbyte till sommardäck','datum',0,{md:'04-15',to:'fa'}),MT('Däckbyte till vinterdäck','datum',0,{md:'10-15',to:'fa'})];
+const TPL={
+Lastbil:{base:1,add:[it('lbroms','Lufttryck i bromssystem, varningslampa','OK|FEL','V'),it('hjulm','Hjulmuttrar (indikatorer)','OK|Lossnat','V'),it('plog','Plog och sandspridare, fästen och hydraulik (vintersäsong)','OK|FEL','V'),it('lastsak','Lastsäkring','OK|Saknas eller skadad','V'),it('drag','Dragkrok och släpkontakt','OK|FEL','M'),it('kran','Kran: wirar, kedjor och säkerhetsspärrar (om kran finns)','OK|FEL','M'),it('fardskr','Färdskrivare, nedladdning gjord','OK|Ej gjord','M')],
+  maint:[...ROADM,MT('Kranbesiktning','ar',1,{to:'fa'}),MT('Säsongsmontering plog och sandspridare','datum',0,{md:'10-20',to:'anv'})]},
+Flakbil:{base:1,add:[it('flak','Flak, lämmar och låsningar','OK|FEL','V'),it('lastsak','Lastsäkring','OK|Saknas eller skadad','V'),it('tipp','Tippfunktion och hydraulslangar','OK|Läckage eller FEL','M'),it('drag','Dragkrok och släpkontakt','OK|FEL','M')],maint:ROADM},
+Skåpbil:{base:1,add:[it('lastsak','Lastsäkring (spännband, nät)','OK|Saknas eller skadad','V'),it('back','Backkamera eller backvarnare','OK|FEL','V'),it('skapd','Skåpdörrar, lås och gångjärn','OK|FEL','M'),it('hylla','Hyllsystem och inredning sitter fast','OK|FEL','M')],maint:ROADM},
+Personbil:{base:1,add:[it('bkort','Bränslekort finns','Finns|Saknas','M'),it('fjarr','Batteri i fjärrnyckel','OK|Byt batteri','M'),it('laddk','Laddkabel och kontakt','OK|Skadad','V'),it('laddp','Laddplats (uttag, kabelupphängning)','OK|FEL','M')],maint:ROADM},
+Elarbetsfordon:{base:1,off:['olja','kylar'],add:[it('laddk','Laddkabel och kontakt','OK|Skadad','V'),it('flak','Flak, lämmar och tipp','OK|FEL','M'),it('laddp','Laddplats (uttag, kabelupphängning)','OK|FEL','M')],maint:ROADM},
+Traktor:{base:1,add:[it('hydr','Hydraulslangar och kopplingar','OK|Läckage eller skada','V'),it('trep','Trepunktslänkage och redskapsfästen','OK|FEL','V'),it('pto','Kraftuttag (PTO), skydd på plats','OK|Skydd saknas eller skadat','V'),it('front','Frontlastare, fästen och låssprintar (om finns)','OK|FEL','V'),it('hydrolja','Hydraulolja, nivå','OK|Fyllt på|FEL','M'),it('luftf','Luftfilter','OK|Rengjort|Behöver bytas','M'),it('lgf','LGF-skylt (långsamtgående fordon)','Finns och hel|Saknas eller skadad','M')],
+  maint:[MT('Smörjning','timmar',50,{to:'anv'}),MT('Service','timmar',500,{to:'fa'}),MT('Besiktning','ar',1,{to:'fa',hide:1})]},
+Lastmaskin:{base:1,add:[it('skopa','Skopa, skär och tänder','OK|Slitet eller skadat','V'),it('rfaste','Redskapsfäste och låsning','OK|FEL','V'),it('hcyl','Hydraulcylindrar och slangar','OK|Läckage eller skada','V'),it('back','Backvarnare och backkamera','OK|FEL','V'),it('balte','Säkerhetsbälte och dörrar/fönster','OK|FEL','V'),it('led','Ledpunkter smörjda','Ja|Nej','V'),it('hydrolja','Hydraulolja, nivå','OK|Fyllt på|FEL','M'),it('luftf','Luftfilter','OK|Rengjort|Behöver bytas','M')],
+  maint:[MT('Service','timmar',500,{to:'fa'}),MT('Byte av hydraulolja och filter','timmar',2000,{to:'fa'})]},
+Gräsklippare:{base:0,add:[it('tim','Drifttimmar','VAL','V'),it('kapa','Skador på kåpa, skydd och utkast','OK inga skador|Skador finns','V'),it('knivar','Knivar, skick','Hela och vassa|Slöa|Skadade','V'),it('agg','Klippaggregat, rensat från gräs','OK|Behöver rensas','V'),it('sakbr','Säkerhetsbrytare i säte och på aggregat','Fungerar|Fungerar EJ','V'),it('olja','Motorolja','OK|Fyllt på|FEL','V'),it('kylg','Kylargaller och motorutrymme rensat','OK|Behöver rensas','V'),it('luftf','Luftfilter','OK|Rengjort|Behöver bytas','V'),it('hydr','Hydraulslangar','OK|Läckage','V'),it('remmar','Remmar','OK|Slitna','V'),it('belys','Belysning och varningsljus','OK|FEL','V'),it('dack','Däck och lufttryck','OK|Justerat|Skadat','M'),it('batteri','Batteri, laddning','Laddning OK|Laddning FEL','M')],
+  maint:[MT('Knivslipning','timmar',25,{to:'anv'}),MT('Smörjning','timmar',50,{to:'anv'}),MT('Service och oljebyte','timmar',100,{to:'fa'}),MT('Vinterförvaring','datum',0,{md:'11-01',to:'fa'})]},
+'Redskap och sågar':{base:0,add:[it('kapa','Skador på kåpa, handtag och skydd','OK inga skador|Skador finns','V'),it('gas','Gasreglagespärr och stoppkontakt','Fungerar|Fungerar EJ','V'),it('kbroms','Kedjebroms (motorsåg)','Fungerar|Fungerar EJ','V'),it('kedja','Kedja: skärpa och spänning (motorsåg)','OK|Slö eller fel spänd','V'),it('svard','Svärd och kedjefångare (motorsåg)','OK|Slitet eller saknas','V'),it('klinga','Klinga eller trimmerhuvud, skick och skydd (röjsåg, trimmer)','OK|Slitet eller skadat','V'),it('sele','Sele och bärsystem (röjsåg)','OK|Skadat','V'),it('hsax','Kniv och skydd (häcksax)','OK|Skadat','V'),it('luftf','Luftfilter','OK|Rengjort|Behöver bytas','V'),it('ljud','Ljuddämpare och gnistskydd','OK|Skadat','M'),it('batt','Batteri och laddare (batterimaskiner)','OK|FEL','M'),it('pskydd','Skyddsutrustning finns: hjälm med visir, hörselskydd, skyddsbyxor, handskar','Komplett|Något saknas','M')],
+  maint:[MT('Service','ar',1,{to:'fa'}),MT('Byte av skyddsutrustning (utgångsdatum)','datum',0,{md:'03-01',to:'fa'})]}
+};
+const DMG=[it('d1','Ny skada på kaross, flak eller skydd','Ingen ny skada|Ny skada','S'),it('d2','Ny skada på glas, speglar eller lampor','Ingen ny skada|Ny skada','S'),it('d3','Ny skada på däck eller fälg','Ingen ny skada|Ny skada','S'),it('d4','Ny skada på redskap eller aggregat','Ingen ny skada|Ny skada','S')];
+const DLOCPT={fram:{x:33,y:128},bak:{x:307,y:140},'höger':{x:185,y:45},'vänster':{x:170,y:238},tak:{x:170,y:140}};
+const LOCS=['fram','bak','vänster','höger','tak','inredning','redskap'];
+const KN={V:'Veckokontroll',M:'Månadskontroll','Å':'Årskontroll',S:'Skadekontroll'};
+const ROLEN=u=>u.admin?'Admin':[u.fa?'Fordonsansvarig':u.samo?'Samordnare':u.bil?'Bilansvarig':(u.drv?'Förare':u.objs.length||u.showAll?'Användare':''),!u.fa&&u.samo&&u.bil?'Bilansvarig':'',u.serv?'Servicegrupp':''].filter(Boolean).join(' + ')||'Användare';
+const quiet=u=>u.drv&&!u.admin&&!u.fa&&!u.samo&&!u.bil;
+const scopeObjs=(w,x,own)=>db.objs.filter(o=>o.wp===w&&(!x||o.team===x||!own&&(o.teams2||[]).includes(x)));
+const samoOf=(w,x)=>db.users.filter(u=>u.samo&&u.wp===w&&(u.samoSub||'')===(x||''));
+const samoHit=(u,o)=>u.samo&&u.wp===o.wp&&(!u.samoSub||u.samoSub===o.team||(o.teams2||[]).includes(u.samoSub));
+const samoFor=o=>{const L=db.users.filter(u=>samoHit(u,o));const sp=L.filter(u=>u.samoSub);return sp.length?sp:L};
+const carOf=o=>db.users.find(u=>u.bil&&u.car===o.id);
+function notifyFel(o,what){const R=db.users.filter(u=>u.id!==meId&&(samoHit(u,o)&&lightV(o)||u.bil&&u.car===o.id));R.forEach((u,i)=>db.notes.push({id:'n'+Date.now()+'s'+i,d:iso(today),t:'mail',to:u.n+' ('+(u.bil&&u.car===o.id?'Bilansvarig':'Samordnare')+')',txt:`${lbl(o)} ${o.model||o.name}: ${what}`}));return R.length}
+
+/* ---------- testdata ---------- */
+function seed(){
+  let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;const ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+  const users=[['u1','Anna Lindqvist',{admin:1}],['u2','Mats Berg',{fa:1,objs:['GP-01','GP-02']}],['u5','Pia Sandberg',{fa:1,serv:1,objs:['GP-20']}],['u3','Sara Holm',{objs:['GP-03','GP-05','GP-14','UT-01','UT-05']}],['u4','Erik Nyström',{objs:['GP-17','GP-22','GP-23','UT-03'],showAll:1}],['u7','Kim Åhl',{serv:1,objs:['GP-08','GP-10']}],['u6','Johan Ek',{serv:1}]].map(([id,n,f])=>({id,n,mail:n.split(' ')[0].toLowerCase().replace('å','a')+'@exempel.se',phone:'070-'+ri(100,999)+' '+ri(10,99)+' '+ri(10,99),wp:'Gata & parker',admin:!!f.admin,fa:!!f.fa,serv:!!f.serv,showAll:!!f.showAll,objs:f.objs||[]}));
+  const L='ABCDEFGHJKLMNPRSTUWXYZ';
+  const reg=()=>L[ri(0,21)]+L[ri(0,21)]+L[ri(0,21)]+' '+ri(100,999);
+  const V=[['Lastbil','Lastbil med plog och sandspridare','km',[],['Kranbesiktning']],['Lastbil','Lastbil med plog och sandspridare','km',['kran'],['Kranbesiktning']],['Lastbil','Lastbil med kran','km',['plog'],['Säsongsmontering plog och sandspridare']],
+  ['Flakbil','Flakbil med tipp','km'],['Flakbil','Flakbil med tipp','km'],['Flakbil','Flakbil, grönyta','km'],
+  ['Skåpbil','Skåpbil, verktygsbil','km'],['Skåpbil','Skåpbil, verktygsbil','km'],['Skåpbil','Skåpbil, lekplatsservice','km'],['Skåpbil','Skåpbil, skyltservice','km'],
+  ['Personbil','Personbil, el','km'],['Personbil','Personbil, el','km'],['Personbil','Personbil','km',['laddk','laddp']],
+  ['Elarbetsfordon','Eldrivet arbetsfordon med flak','km'],['Elarbetsfordon','Eldrivet arbetsfordon med flak','km'],['Elarbetsfordon','Eldrivet arbetsfordon, parkstädning','km'],
+  ['Traktor','Traktor med frontlastare','h'],['Traktor','Traktor med frontlastare','h'],['Traktor','Kompakttraktor','h',['front']],
+  ['Lastmaskin','Hjullastare','h'],['Lastmaskin','Kompaktlastare','h'],
+  ['Gräsklippare','Åkgräsklippare','h'],['Gräsklippare','Åkgräsklippare','h'],['Gräsklippare','Frontklippare','h'],['Gräsklippare','Frontklippare','h']];
+  const E=[['Motorsåg',['klinga','sele','hsax','batt']],['Motorsåg',['klinga','sele','hsax','batt']],['Röjsåg',['kbroms','kedja','svard','hsax','batt']],['Röjsåg',['kbroms','kedja','svard','hsax','batt']],['Häcksax',['kbroms','kedja','svard','klinga','sele','batt']],['Lövblås, batteri',['kbroms','kedja','svard','klinga','sele','hsax','luftf','ljud']],['Trimmer, batteri',['kbroms','kedja','svard','sele','hsax','luftf','ljud']]];
+  const teams={Lastbil:'Vinterväghållning',Flakbil:'Gata',Skåpbil:'Gata',Personbil:'Arbetsledning',Elarbetsfordon:'Park',Traktor:'Park',Lastmaskin:'Gata',Gräsklippare:'Park'};
+  const objs=[],maint=[],logs=[],fel=[],notes=[];
+  const mk=(o,tplName,hide=[])=>{
+    const t=TPL[tplName];
+    o.off=[...(t.off||[]),...(o.off||[])];o.custom=[];o.mailOOS=false;o.oos=null;o.resp=r()<.6?'u2':'u5';if(o.id==='GP-20')o.resp='u5';
+    o.last={V:iso(addD(today,-ri(0,8))),M:iso(addD(today,-ri(3,40))),'Å':iso(addD(today,-ri(30,380)))};
+    o.meterDate=o.last.V;objs.push(o);
+    t.maint.forEach((m,i)=>{
+      const x={id:o.id+'-m'+i,obj:o.id,n:m.n,u:m.u,e:m.e,md:m.md||'',to:m.to,hide:!!(m.hide||hide.includes(m.n)),remDays:m.u==='vecka'?0:m.u==='manad'?3:14,remTime:'08:00',remH:Math.max(2,Math.round(m.e*.1))};
+      if(m.u==='timmar'){x.lastH=Math.max(0,o.meter-ri(Math.round(m.e*.2),Math.round(m.e*1.05)));x.last=iso(addD(today,-ri(10,120)))}
+      else if(m.u==='datum'){const [mm,dd]=m.md.split('-').map(Number);let d=new Date(today.getFullYear(),mm-1,dd);if(d>today)d=new Date(today.getFullYear()-1,mm-1,dd);x.last=iso(d)}
+      else x.last=iso(addD(today,-ri(120,372)));
+      maint.push(x)});
+    ['Å','M','V'].forEach(k=>logs.push({id:'l'+logs.length,obj:o.id,d:o.last[k],k:KN[k],by:['u3','u4','u7'][ri(0,2)],txt:'Alla punkter OK'}));
+  };
+  V.forEach((v,i)=>{const id='GP-'+String(i+1).padStart(2,'0');mk({id,kind:'fordon',type:v[0],name:v[1],unit:v[2],reg:v[0]==='Gräsklippare'||v[1]==='Kompaktlastare'?'':reg(),meter:v[2]==='km'?ri(8000,140000):ri(300,4200),team:teams[v[0]],off:v[3]||[]},v[0],v[4]||[])});
+  E.forEach((e,i)=>{const id='UT-'+String(i+1).padStart(2,'0');mk({id,kind:'utrustning',type:'Redskap och sågar',name:e[0],unit:'h',reg:'',meter:ri(40,600),team:'Park',off:e[1]},'Redskap och sågar')});
+  const F=(obj,days,txt,o={})=>{const f={id:'f'+fel.length,obj,d:iso(addD(today,-days)),by:o.by||'u3',txt,kind:o.kind||'fel',src:o.src||'Felanmälan',usable:o.usable||'Ja',photo:o.photo||'',loc:o.loc||'',status:o.status||'Öppen',cat:o.cat||'Övrigt'};fel.push(f);logs.push({id:'l'+logs.length,obj,d:f.d,k:f.kind==='skada'?'Skada registrerad':'Felanmälan',by:f.by,txt});return f};
+  F('GP-05',3,'Tippen går ner ryckigt, misstänker läckage vid cylindern.',{src:'Månadskontroll',usable:'Begränsat',photo:'seed:2',cat:'Hydraulik'});
+  F('GP-20',1,'Backvarnaren hörs inte vid backning.',{src:'Veckokontroll',cat:'Elsystem',by:'u4'});
+  F('GP-23',2,'Säkerhetsbrytaren i sätet fungerar inte, motorn stängs inte av.',{src:'Veckokontroll',usable:'Nej',photo:'seed:3',cat:'Säkerhet',by:'u7'});
+  F('GP-08',6,'Vänster bromsljus trasigt.',{cat:'Belysning'});
+  F('UT-01',4,'Kedjebromsen tar dåligt.',{src:'Veckokontroll',usable:'Nej',cat:'Säkerhet',by:'u4'});
+  F('GP-01',42,'Repa längs höger framdörr.',{kind:'skada',loc:'höger',photo:'seed:1',src:'Skadekontroll',by:'u6'});
+  F('GP-08',18,'Buckla i bakre stötfångare.',{kind:'skada',loc:'bak',photo:'seed:4',src:'Skadekontroll',by:'u6'});
+  F('GP-11',9,'Stenskott i vindrutan, passagerarsidan.',{kind:'skada',loc:'fram',photo:'seed:5',src:'Skadekontroll',by:'u6'});
+  F('GP-14',60,'Spricka i flaklämmen.',{kind:'skada',loc:'redskap',src:'Skadekontroll',by:'u6',status:'Åtgärdad'});
+  F('GP-12',25,'Lampa för bältespåminnelse lyser.',{status:'Åtgärdad',cat:'Elsystem'});
+  const oo=(id,days,why)=>{const o=objs.find(x=>x.id===id);o.oos={d:iso(addD(today,-days)),why,by:'u7'};notes.push({id:'n'+notes.length,d:iso(addD(today,-days)),t:'mail',to:'Anna Lindqvist (Admin)',txt:`${id} ${o.name} är markerad ur drift: ${why}`})};
+  oo('GP-23',2,'Säkerhetsbrytaren i sätet fungerar inte');oo('UT-01',4,'Kedjebromsen tar dåligt');
+  return {v:1,users,objs,maint,logs,fel,notes,tpl:{},wps:['Gata & parker'],sentRem:[]};
+}
+
+/* ---------- lagring ---------- */
+const KEY='fordonskoll-proto-v2';
+let db,meId='u3',adminWp='';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v===2){db=s.db;meId=s.meId||'u3';adminWp=s.adminWp||''}}catch(e){}
+if(!db)db=seed();
+function seedVO(){
+  let s=99;const r=()=>(s=s*16807%2147483647)/2147483647;const ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+  const norm=x=>x.toLowerCase().replace(/[^a-zåäö0-9]/g,'');
+  const want=['Hemtjänst 1','Hemtjänst 2','Hemtjänst 3','Hälso- och sjukvård'];
+  let wp=db.wps.find(w=>(db.subs[w]||[]).some(x=>norm(x)==='hemtjänst3'));
+  if(!wp){wp='Helheten';let k=2;while(db.wps.includes(wp))wp='Helheten '+k++;db.wps.push(wp);db.subs[wp]=[]}
+  db.wpTpls=db.wpTpls||{};db.wpTpls[wp]=['Personbil'];const S=db.subs[wp];const sub=n=>{let f=S.find(x=>norm(x)===norm(n));if(!f){S.push(n);f=n}return f};
+  const plan=[[want[0],1],[want[1],1],[want[2],12],[want[3],8]];const tpl=db.tpls?.Personbil?'Personbil':'Personbil';
+  const L='ABCDEFGHJKLMNPRSTUWXYZ';const ids=[];let n=1;
+  plan.forEach(([g,c])=>{const team=sub(g);for(let i=0;i<c;i++){let id;do{id='VO-'+String(n++).padStart(2,'0')}while(db.objs.some(o=>o.id===id));
+    const el=r()<.6;const o={id,fuel:el?'el':(r()<.5?'bensin':'hvo'),kind:'fordon',type:tpl,name:el?'Personbil, el':'Personbil',unit:'km',reg:L[ri(0,21)]+L[ri(0,21)]+L[ri(0,21)]+' '+ri(100,999),meter:ri(4000,90000),team,wp,off:el?[]:['laddk','laddp'],custom:[],mailOOS:false,oos:null,resp:'u8',
+      last:{V:iso(addD(today,-ri(0,8))),M:iso(addD(today,-ri(3,35))),'Å':iso(addD(today,-ri(30,360)))}};o.meterDate=o.last.V;db.objs.push(o);ids.push(o);
+    (TPL.Personbil.maint).forEach((m,j)=>{const x={id:id+'-m'+j,obj:id,n:m.n,u:m.u,e:m.e,md:m.md||'',to:m.to,hide:false,remDays:14,remTime:'08:00',remH:2};
+      if(m.u==='datum'){const [mm,dd]=m.md.split('-').map(Number);let d=new Date(today.getFullYear(),mm-1,dd);if(d>today)d=new Date(today.getFullYear()-1,mm-1,dd);x.last=iso(d)}else x.last=iso(addD(today,-ri(120,372)));db.maint.push(x)});
+    db.logs.push({id:'l'+id,obj:id,d:o.last.V,k:'Veckokontroll',by:'u9',txt:'Alla punkter OK'})}});
+  const by=g=>ids.filter(o=>o.team===sub(g)).map(o=>o.id);
+  const U=(id,n,f)=>db.users.push({id,n,mail:n.split(' ')[0].toLowerCase().replace(/[åä]/g,'a').replace('ö','o')+'@exempel.se',phone:'070-'+ri(100,999)+' '+ri(10,99)+' '+ri(10,99),wp,sub:f.sub?sub(f.sub):'',admin:false,fa:!!f.fa,serv:!!f.serv,showAll:!!f.showAll,objs:f.objs||[]});
+  U('u8','Lena Mattsson',{fa:1,objs:ids.map(o=>o.id)});
+  U('u9','Ali Hassan',{sub:want[0],objs:by(want[0])});
+  U('u10','Maria Lundberg',{sub:want[1],objs:by(want[1])});
+  U('u11','Jonas Persson',{sub:want[2],objs:by(want[2]).slice(0,4),showAll:1});
+  U('u12','Eva Norén',{sub:want[2],objs:by(want[2]).slice(4,8)});
+  U('u13','Karin Sjöberg',{sub:want[3],objs:by(want[3])});
+  U('u14','Omar Khalil',{sub:want[3],serv:1,objs:by(want[3]).slice(0,2)});
+  const f=ids.find(o=>o.team===sub(want[2]));db.fel.push({id:'fvo1',obj:f.id,d:iso(addD(today,-2)),by:'u11',txt:'Varningslampa för däcktryck lyser.',kind:'fel',src:'Veckokontroll',usable:'Ja',photo:'',loc:'',status:'Öppen',cat:'Däck'});
+}
+const HOSV=/hälso|hosv|sjukv/i;const HW=()=>db.wps.find(x=>(db.subs[x]||[]).some(y=>HOSV.test(y)))||db.wps.find(x=>/helheten|hemtj/i.test(x));
+function migrate(){if(!db.subs){db.subs={'Gata & parker':['Park','Gata','Vinterväghållning','Arbetsledning']};const m={u2:'Vinterväghållning',u5:'Park',u3:'Gata',u4:'Park',u7:'Gata'};db.users.forEach(u=>{if(u.sub==null)u.sub=m[u.id]||''})}db.wps.forEach(w=>{db.subs[w]=db.subs[w]||[]});
+  if(!db.faAll){db.faAll=1;const all=db.objs.map(o=>o.id);db.users.forEach(u=>{if(u.fa)u.objs=[...all]})}
+  db.objs.forEach(o=>{if(!o.wp)o.wp=db.wps[0]});
+  if(!db.fuelInit){db.fuelInit=1;db.objs.forEach(o=>{if(o.fuel)return;const n=(o.name+' '+o.type).toLowerCase();o.fuel=/batteri|, el|eldriv|elarbets/.test(n)?'el':/personbil|motorsåg|röjsåg|häcksax|trimmer|lövblås/.test(n)?'bensin':'diesel'});
+    const tag=t=>{if(!t)return;t.items.forEach(i=>{if(['olja','bkort'].includes(i.id))i.drv='forb';if(['laddk','laddp'].includes(i.id))i.drv='el'})};Object.values(db.tpls||{}).forEach(tag);db.objs.forEach(o=>{o.off=o.off.filter(x=>!['laddk','laddp','olja'].includes(x)||o.type==='Elarbetsfordon')})}
+  if(!db.dmg)db.dmg={items:JSON.parse(JSON.stringify(DMG)),locs:[...LOCS],active:true,maint:[]};
+  if(!db.wpTpls){db.wpTpls={};db.objs.forEach(o=>{if(o.id.startsWith('VO-'))db.wpTpls[o.wp]=['Personbil']})}
+  if(!db.mailDef){db.mailDef=1;db.objs.forEach(o=>o.mailOOS=false)}
+  if(!db.vo){db.vo=1;seedVO()}
+  {const seen=new Set();db.objs.forEach(o=>{o.id=String(o.id||'').trim()||'X';if(!seen.has(o.id)){seen.add(o.id);return}const old=o.id;let k=2,id;do{id=old+'-'+k++}while(seen.has(id)||db.objs.some(x=>x.id===id));o.id=id;seen.add(id);
+    (db.tpls?.[o.type]?.maint||TPL[o.type]?.maint||[]).forEach((m,j)=>db.maint.push({id:id+'-m'+j,obj:id,n:m.n,u:m.u,e:m.e,md:m.md||'',to:m.to||'fa',hide:!!m.hide,remDays:14,remTime:'08:00',remH:2,last:iso(today),lastH:o.meter}));
+    db.users.forEach(u=>{if(u.objs.includes(old)&&!u.objs.includes(id))u.objs.push(id)})})}
+  if(!db.dmgV2){db.dmgV2=1;db.dmg.items.forEach(i=>{if(i.id==='d4')i.kind='utrustning';else if(['d1','d2','d3'].includes(i.id))i.kind='fordon'});db.fel.forEach(f=>{if(f.kind==='skada'&&!f.pt&&DLOCPT[f.loc]){const o=db.objs.find(x=>x.id===f.obj);if(o&&o.kind==='fordon')f.pt={...DLOCPT[f.loc]}}})}
+  if(!db.dackV){db.dackV=1;const fx=i=>{if(i.id==='monster'){i.t='Däckkontroll';i.d='Kontrollera mönsterdjup (min. sommar 1,6 mm / vinter 3 mm) och skador på däck och fälgar.';if(!i.a.includes('Skada'))i.a.push('Skada')}};Object.values(db.tpls||{}).forEach(t=>t.items.forEach(fx))}
+  if(!db.dmgV3){db.dmgV3=1;db.fel.forEach(f=>{if(f.kind!=='skada'||!f.pt)return;const o=db.objs.find(x=>x.id===f.obj);if(!o||!/flak|lastbil|tipp/i.test(o.type+' '+o.name))return;if(f.pt.x===185&&f.pt.y===45)f.pt={x:216,y:40};if(f.pt.x===170&&f.pt.y===238)f.pt={x:124,y:238}})}
+  if(db.tpls)Object.values(db.tpls).forEach(t=>{if(t.active==null)t.active=true;if(!t.drvTag){t.drvTag=1;t.items.forEach(i=>{if(['olja','bkort'].includes(i.id))i.drv='forb';if(['laddk','laddp'].includes(i.id))i.drv='el'})}});
+  if(!db.tpls){db.tpls={};Object.entries(TPL).forEach(([n,t])=>{db.tpls[n]={items:JSON.parse(JSON.stringify([...(t.base?BASE.filter(i=>!(t.off||[]).includes(i.id)):[]),...t.add,...((db.tpl||{})[n]||[])])),maint:JSON.parse(JSON.stringify(t.maint)),active:true}})}
+  if(!db.hemTpl){db.hemTpl=1;const N='Personbil hemtjänst';if(!db.tpls[N]){const pick=['kaross','belys','dack','bransle','instr','spolar','monster','lufttryck','sakerhet'];
+    db.tpls[N]={nw:1,drvTag:1,active:true,maint:JSON.parse(JSON.stringify(TPL.Personbil.maint)),items:[...pick.map(id=>JSON.parse(JSON.stringify(BASE.find(i=>i.id===id)))),it('rent','Bilen städad, inget kvarglömt','OK|Behöver städas','V'),it('laddk','Laddkabel och kontakt','OK|Skadad','V'),it('kortlas','Tankkort eller laddbricka och nycklar på plats','Finns|Saknas','V'),it('fjarr','Batteri i fjärrnyckel','OK|Byt batteri','M')]};
+    db.tpls[N].items.forEach(i=>{if(i.id==='laddk')i.drv='el';if(i.id==='kortlas')i.drv=''})}
+    const W=[...new Set(db.objs.filter(o=>o.id.startsWith('VO-')).map(o=>o.wp))];W.forEach(w=>{db.wpTpls[w]=[...new Set([...(db.wpTpls[w]||[]).filter(t=>t!=='Personbil'),N])];db.objs.forEach(o=>{if(o.wp===w&&o.type==='Personbil'){o.type=N;o.off=[]}})})}
+  if(!db.v59){db.v59=1;const w=HW();if(w){if(!db.objs.some(o=>o.wp===w&&o.model))delete db.v57;if(!(db.subs[w]||[]).includes('Nattpatrull'))delete db.v58}}
+  if(!db.v58){db.v58=1;const w=HW();if(w){const S=db.subs[w];if(!S.includes('Nattpatrull'))S.push('Nattpatrull');const hs=S.find(x=>HOSV.test(x));
+    const cars=db.objs.filter(o=>o.wp===w&&o.kind==='fordon'&&o.team===hs).sort((a,b)=>(a.reg||a.id).localeCompare(b.reg||b.id,'sv')).slice(0,5);cars.forEach(o=>{o.teams2=[...new Set([...(o.teams2||[]),'Nattpatrull'])]});const ids=cars.map(o=>o.id);
+    const mk=(id,n,f)=>{if(db.users.some(u=>u.id===id))return;db.users.push({id,n,mail:n.split(' ')[0].toLowerCase().replace(/[åä]/g,'a').replace('ö','o')+'@exempel.se',phone:'070-'+(300+db.users.length)+' 12 34',wp:w,sub:f.sub,admin:false,fa:false,serv:false,showAll:false,drv:true,objs:f.objs||[],samo:!!f.samo,samoSub:f.samo?f.sub:''})};
+    mk('u20','Nils Ekström',{sub:'Nattpatrull',samo:1,objs:ids});mk('u21','Sofia Dahl',{sub:'Nattpatrull',objs:ids});mk('u22','Hanna Lind',{sub:hs,samo:1,objs:ids})}}
+  if(!db.v57){db.v57=1;[HW()].filter(Boolean).forEach(w=>{const S=db.subs[w]||[];const os=x=>db.objs.filter(o=>o.wp===w&&o.kind==='fordon'&&o.team===x).sort((a,b)=>(a.reg||a.id).localeCompare(b.reg||b.id,'sv'));
+    S.forEach(x=>{const L=os(x);if(/Hemtjänst [12]$/.test(x))L.forEach(o=>o.model='Renault Zoe');else if(/Hemtjänst 3$/.test(x))L.forEach((o,i)=>o.model=i%2?'Volvo EX30':'Nissan Leaf');else if(HOSV.test(x))L.forEach((o,i)=>o.model=i<5?'Volkswagen ID.4':'Renault Megane')})})}
+  if(!db.v50){db.v50=1;db.users.forEach(u=>{if(!u.admin&&!u.fa&&!u.samo&&!u.bil&&u.objs.length)u.drv=true})}
+  if(!db.v49){db.v49=1;const H=db.users.filter(u=>!u.admin&&!u.fa&&u.wp&&u.wp.startsWith('Helheten'));const sa=H.find(u=>u.id==='u12')||H[0];if(sa)sa.samo=true;const bi=H.find(u=>u.id==='u10'&&u.objs.length)||H.find(u=>u!==sa&&u.objs.length);if(bi){bi.bil=true;bi.car=bi.objs.find(id=>{const o=db.objs.find(x=>x.id===id);return o&&o.kind==='fordon'})||''}}
+  if(!db.v47){db.v47=1;db.objs.forEach(o=>{if(lightV(o))o.mailOOS=true})}
+  if(!db.v46){db.v46=1;if(db.v45)db.objs.forEach(o=>{if(o.kind==='fordon'&&/flakbil/i.test((o.type||'')+' '+o.name))db.maint.forEach(m=>{if(m.obj===o.id&&!m.own)m.hide=true})})}
+  if(!db.v45){db.v45=1;if(!db.tpls.Minibuss){const P=db.tpls.Personbil||{items:[],maint:[]};db.tpls.Minibuss={nw:1,drvTag:1,active:true,maint:JSON.parse(JSON.stringify(P.maint)),items:[...JSON.parse(JSON.stringify(P.items.filter(i=>!['bkort','fjarr'].includes(i.id)))),it('dorr','Dörrar, skjutdörr och insteg','OK|FEL','V'),it('balten','Säkerhetsbälten och barnstolar','OK|FEL','M'),it('nodut','Nödutgång och nödhammare','Finns|Saknas','M'),it('bkort','Bränslekort finns','Finns|Saknas','M')]};db.tpls.Minibuss.items.forEach(i=>{if(i.id==='bkort')i.drv='forb'})}
+    db.objs.forEach(o=>{if(lightV(o))db.maint.forEach(m=>{if(m.obj===o.id&&!m.own)m.hide=true})})}
+  if(!db.v41){db.v41=1;Object.values(db.tpls).forEach(t=>t.items.forEach(i=>{if(i.info)Object.keys(i.info).forEach(k=>{i.info[k]=i.info[k].replace('Bilenvägen','Kilenvägen')})}))}
+  if(!db.v40){db.v40=1;Object.values(db.tpls).forEach(t=>t.items.forEach(i=>{if(i.id==='bransle')i.a=['OK','Fyllt på','FEL']}))}
+  if(!db.v39){db.v39=1;Object.values(db.tpls).forEach(t=>t.items.forEach(i=>{if(i.id==='torkar'){i.a=['OK','Slitna','Trasigt'];i.info={Slitna:'För att rengöra torkarbladen, torka av dem med koncentrerad spolarvätska på en trasa eller torkpapper. Torkarbladen byts vid varje service och oftast är de bara smutsiga.\n\nOm rengöring inte hjälper, kontakta Fordonsenheten.',Trasigt:'Du kan själv köpa nya torkarblad hos Mekonomen på Kilenvägen. Uppge bilens registreringsnummer{reg} och ref. 365530.\n\nAlternativt kontakta Fordonsenheten.'}}}))}
+  if(!db.v38){db.v38=1;Object.values(db.tpls).forEach(t=>t.items.forEach(i=>{if(i.id==='broms')i.t='Bromsar, funktionstest, missljud'}))}
+  if(!db.v37){db.v37=1;const rm=i=>['batteri','varnljus'].includes(i.id);Object.values(db.tpls).forEach(t=>{t.items=t.items.filter(i=>!rm(i))})}
+  if(!db.v36){db.v36=1;const rm=i=>['laddk','laddp','fardskr'].includes(i.id)||/färdskrivare|laddkabel|laddplats/i.test(i.t);
+    const all=[...Object.values(db.tpls)];all.forEach(t=>{t.items=t.items.filter(i=>!rm(i));t.items.forEach(i=>{if(i.id==='bransle'){i.t='AdBlue';i.a=['OK','Fyllt på','FEL'];i.drv='diesel'}})});
+    db.objs.forEach(o=>{o.custom=(o.custom||[]).filter(i=>!rm(i))})}
+  Object.values(db.tpls).forEach(t=>{if(!t.drvTag){t.drvTag=1;t.items.forEach(i=>{if(['olja','bkort'].includes(i.id))i.drv='forb';if(['laddk','laddp'].includes(i.id))i.drv='el'})}})}
+migrate();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:2,db,meId,adminWp}))}catch(e){toast('Kunde inte spara lokalt (bilderna kan vara för stora).')}};
+
+/* ---------- hjälpfunktioner ---------- */
+const U=id=>db.users.find(u=>u.id===id)||{n:'Okänd'};
+const me=()=>U(meId);
+const isFA=(u=me())=>u.admin||u.fa;
+const own=(o,u=me())=>u.objs.includes(o.id)||o.resp===u.id;
+const access=(o,u=me())=>u.admin?(!adminWp||o.wp===adminWp?'full':null):o.wp!==u.wp?null:own(o,u)||u.showAll?'full':u.serv?'serv':null;
+const servOnly=(u=me())=>!isFA(u)&&!u.objs.length&&!u.showAll&&u.serv;
+const nm=o=>o.model||o.name;
+const lbl=o=>o.showNr||!o.reg?o.id:o.reg;
+const isReg=o=>o.kind==='fordon'&&!o.showNr&&!!o.reg;
+const byL=(a,b)=>lbl(a).localeCompare(lbl(b),'sv',{numeric:true,sensitivity:'base'});
+const vis=()=>db.objs.filter(o=>access(o));
+const kinds=L=>{const f=L.some(o=>o.kind==='fordon'),u=L.some(o=>o.kind==='utrustning');return f&&u?'fordon och redskap':u?'redskap':'fordon'};
+const O=id=>db.objs.find(o=>o.id===id);
+const canManage=()=>isFA();
+const FUELS=[['el','El'],['bensin','Bensin'],['diesel','Diesel'],['hvo','HVO'],['hybrid','Laddhybrid'],['gas','Biogas']];
+const FN=f=>(FUELS.find(x=>x[0]===f)||['','Ej angivet'])[1];
+const DRV={'':'Alla drivmedel',el:'Bara el och laddhybrid',forb:'Bara bensin, diesel, HVO, gas och hybrid',diesel:'Bara diesel och HVO'};
+const DRVS={el:'Bara el',forb:'Bara förbränning',diesel:'Bara diesel/HVO'};
+const fits=(i,o)=>!i.drv||!o.fuel||(i.drv==='diesel'?['diesel','hvo'].includes(o.fuel):i.drv==='el'?['el','hybrid'].includes(o.fuel):o.fuel!=='el');
+const items=o=>{return [...(db.tpls[o.type]?.items||[]),...o.custom.map(x=>({...x,own:1}))].filter(i=>fits(i,o))};
+const tplOf=id=>id==='__dmg'?db.dmg:db.tpls[id];
+const wpOk=(w,t)=>db.tpls[t]?.active!==false&&(!db.wpTpls[w]||db.wpTpls[w].includes(t));
+const shows=(o,k)=>(o.show||{})[k]??(k==='S'?o.kind==='fordon':k!=='Å'&&k!=='meter');
+const active=(o,k)=>!wpOk(o.wp,o.type)?[]:items(o).filter(i=>!o.off.includes(i.id)&&(!k||i.k===k)&&(i.k==null||shows(o,i.k)));
+const ctrlDue=(o,k)=>{const l=pd(o.last[k]);return k==='V'?addD(l,7):k==='M'?addM(l,1):addM(l,12)};
+const ctrlState=(o,k)=>{const n=diff(ctrlDue(o,k));return n<0?'late':n<=(k==='V'?0:k==='M'?3:14)?'due':'ok'};
+function mNext(m){const o=O(m.obj);
+  if(m.u==='timmar'){const at=m.lastH+m.e,left=at-o.meter;return {at,left,st:left<=0?'late':left<=m.remH?'due':'ok',txt:left===0?'dags nu':left<0?`${nf(-left)} h över intervallet`:`om ${nf(left)} h (vid ${nf(at)} h)`}}
+  let d;const l=pd(m.last);
+  if(m.u==='datum'){const [mm,dd]=m.md.split('-').map(Number);d=new Date(l.getFullYear(),mm-1,dd);if(d<=l)d=new Date(l.getFullYear()+1,mm-1,dd)}
+  else d=m.u==='vecka'?addD(l,7*m.e):m.u==='manad'?addM(l,m.e):addM(l,12*m.e);
+  const n=diff(d);return {d,left:n,st:n<0?'late':n<=m.remDays?'due':'ok',txt:(n<0?'försenad, skulle gjorts ':'')+fdw(d)+(n>=0?` (${rel(n)})`:'')}}
+const UNIT={vecka:'vecka',manad:'månad',ar:'år',timmar:'drifttimmar',datum:'fast datum'};
+const intTxt=m=>m.u==='timmar'?`Var ${m.e}:e drifttimme`:m.u==='datum'?`Varje år ${Number(m.md.split('-')[1])} ${MON[Number(m.md.split('-')[0])-1]}`:m.u==='ar'?(m.e===1?'En gång per år':`Vart ${m.e}:e år`):m.u==='manad'?(m.e===1?'Varje månad':`Var ${m.e}:e månad`):(m.e===1?'Varje vecka':`Var ${m.e}:e vecka`);
+const remTxt=m=>(m.u==='timmar'?`När ${m.remH} h återstår`:m.remDays===0?`Samma dag kl ${m.remTime}`:`${m.remDays} dagar innan, kl ${m.remTime}`)+' till '+(m.to==='fa'?'fordonsansvarig':'användare');
+const openFel=o=>db.fel.filter(f=>f.obj===o.id&&f.status==='Öppen');
+const log=(obj,k,txt)=>db.logs.push({id:'l'+Date.now()+Math.random(),obj,d:iso(today),k,by:meId,txt});
+function setOOS(o,why){if(o.oos)return;o.oos={d:iso(today),why,by:meId};log(o.id,'Ur drift',why);
+  if(o.mailOOS){const a=db.users.find(u=>u.admin);db.notes.push({id:'n'+Date.now(),d:iso(today),t:'mail',to:a.n+' (Admin)',txt:`${o.id} ${o.name} är markerad ur drift: ${why}`});return true}}
+function todo(){
+  const out=[];const mine=!me().admin;
+  db.objs.forEach(o=>{
+    if(o.oos||access(o)!=='full'||(mine&&!own(o)))return;
+    ['V','M','Å'].forEach(k=>{if(!active(o,k).length)return;const st=ctrlState(o,k);if(st!=='ok')out.push({o,k,st,d:ctrlDue(o,k),kind:'ctrl'})});
+    db.maint.filter(m=>m.obj===o.id&&!m.hide&&(isFA()||m.to==='anv')).forEach(m=>{const n=mNext(m);if(n.st!=='ok')out.push({o,m,st:n.st,n,kind:'maint'})})});
+  return out.sort((a,b)=>(own(b.o)-own(a.o))||((a.st==='late'?0:1)-(b.st==='late'?0:1)));
+}
+function runReminders(){/* simulerar utskick av påminnelser kl 08.00 */
+  const sent=new Set(db.sentRem);let c=0;
+  db.maint.forEach(m=>{if(m.hide)return;const n=mNext(m);if(n.st==='ok')return;const key=m.id+'@'+(m.u==='timmar'?m.lastH:m.last);if(sent.has(key))return;sent.add(key);c++;
+    const o=O(m.obj);const R=db.users.filter(u=>u.objs.includes(o.id)&&!u.admin&&!u.fa&&!quiet(u));const SA=samoFor(o);const to=m.to==='fa'||!R.length?(o.resp?U(o.resp).n+' (fordonsansvarig)':SA.length?SA.map(u=>u.n).join(', ')+' (samordnare)':(db.users.find(u=>u.admin)||{n:'Admin'}).n+' (Admin)'):R.map(u=>u.n).join(', ');
+    db.notes.push({id:'n'+Date.now()+c,d:iso(today),t:'rem',to,txt:`Påminnelse: ${m.n} på ${o.id} ${o.name}, ${n.txt}`})});
+  db.sentRem=[...sent];
+}
+
+/* ---------- foto ---------- */
+const SEEDC=['#6b7c8c','#8a6d4f','#556b4c','#7a5c6e','#4f6f7a'];
+function seedPhoto(n){const c=SEEDC[(n-1)%5];return `<svg viewBox="0 0 84 64" preserveAspectRatio="xMidYMid slice"><rect width="84" height="64" fill="${c}"/><rect y="44" width="84" height="20" fill="#2f3a33"/><path d="M8 44c4-14 14-20 34-20s30 6 34 20z" fill="#d9dde0"/><circle cx="24" cy="46" r="7" fill="#1d2320"/><circle cx="62" cy="46" r="7" fill="#1d2320"/><path d="M36 30l4 4 3-5 4 6 3-3" stroke="#d9480f" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="42" y="12" fill="#fff" font-size="8" text-anchor="middle" font-family="Barlow">Exempelfoto</text></svg>`}
+const photoHTML=p=>!p?'':p.startsWith('seed:')?`<span class="thumb">${seedPhoto(+p.slice(5))}</span>`:`<img class="thumb" src="${esc(p)}" alt="Foto">`;
+let camTarget=null;
+const cam=document.getElementById('cam');
+cam.addEventListener('change',()=>{const f=cam.files[0];cam.value='';if(!f||!camTarget)return;const t=camTarget;
+  const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,520/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);t(c.toDataURL('image/jpeg',.6));render()};img.src=rd.result};rd.readAsDataURL(f)});
+
+/* ---------- vy-state ---------- */
+let sOpen=false,stack=[{v:'list'}],tab='fordon',draft=null,modal=null,flt='alla',kindF='fordon',felF='Öppen',q='',maintF='alla';
+const cur=()=>stack[stack.length-1];
+const go=(v,p={})=>{stack.push({v,...p});window.scrollTo(0,0);render()};
+const back=()=>{if(cur().k==='S'&&draft?.ret&&savedRun){retRun();return}if(stack.length>1)stack.pop();draft=null;window.scrollTo(0,0);render()};
+const homeStack=()=>{const L=vis();return !isFA()&&L.length===1?[{v:'veh',id:L[0].id}]:[{v:'list'}]};
+const setTab=t=>{tab=t;sOpen=false;q='';stack=t==='fordon'?homeStack():[{v:{todo:'todo',fel:'fel',maint:'maint',mer:'mer'}[t]}];draft=null;window.scrollTo(0,0);render()};
+function toggleTpl(n){const T=db.tpls[n];const used=db.objs.filter(o=>o.type===n).length;T.active=!T.active;save();render();
+  toast(T.active?`${n} är aktiv.`:`${n} är inaktiv.${used?` ${used} objekt får inga kontroller förrän den aktiveras igen.`:''}`);try{navigator.vibrate?.(30)}catch(e){}}
+let lp=null,lpFired=false;
+document.addEventListener('pointerdown',e=>{const r=e.target.closest('.tpl-row,[data-lp]');if(!r)return;lpFired=false;r.classList.add('press');lp={r,x:e.clientX,y:e.clientY,t:setTimeout(()=>{lpFired=true;r.classList.remove('press');if(r.dataset.lp){navigator.vibrate?.(20);A[r.dataset.lp]({...r.dataset})}else toggleTpl(r.dataset.id);lp=null},550)}});
+const lpCancel=()=>{if(lp){clearTimeout(lp.t);lp.r.classList.remove('press');lp=null}};
+document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)lpCancel()});
+document.addEventListener('pointerup',lpCancel);document.addEventListener('pointercancel',lpCancel);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.tpl-row,[data-lp]'))e.preventDefault()});
+document.addEventListener('click',e=>{if(lpFired&&e.target.closest('.tpl-row,[data-lp]')){e.stopPropagation();e.preventDefault();lpFired=false}},true);
+let lastDel=null;const openDet=new Set();
+function toastUndo(m){toast(m);const el=document.querySelector('.toast');const b=document.createElement('button');b.textContent='Ångra';b.dataset.a='tundo';b.style.cssText='margin-left:12px;background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer';el.appendChild(b);el.style.pointerEvents='auto'}
+function tshift(id,dir){const T=tplOf(cur().id);const it=T.items.find(x=>x.id===id);const same=T.items.filter(x=>x.k===it.k);const p=same.indexOf(it),q=same[p+dir];if(!q)return;const a=T.items.indexOf(it),b=T.items.indexOf(q);T.items[a]=q;T.items[b]=it;save();modal=moveModal(id);render()}
+let tt;function toast(m){clearTimeout(tt);let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el)}el.textContent=m;tt=setTimeout(()=>el.remove(),3400)}
+
+/* ---------- vyer ---------- */
+const TITLES={list:'Fordon',veh:'',run:'',fel:'Felanmälningar',todo:'Att göra',maint:'Underhåll',mer:'Mer',log:'Historik',settings:'Inställningar',vmaint:'Underhåll',medit:'Underhåll',report:'Felanmälan',users:'Användare',uedit:'Person',objs:'Fordon och redskap',wpedit:'Verksamhet',wps:'Verksamheter',tpls:'Mallar',tpl:'Mall',notes:'Notiser och mejl',about:'Om prototypen',meter:'Drifttimmar'};
+function stInfo(o){if(o.oos)return ['red','Ur drift'];const n=openFel(o).filter(f=>f.kind==='fel').length;if(n)return ['red',n+' fel'];const late=['V','M','Å'].some(k=>active(o,k).length&&ctrlState(o,k)==='late');return late?['yel','Kontroll försenad']:['grn','OK']}
+const stBadge=o=>{const [c,t]=stInfo(o);return `<div class="stat st-${c}" role="status"><i></i>Status - ${t}</div>`};
+function stPill(o){if(o.oos)return '<span class="pill p-off">Ur drift</span>';const n=openFel(o).filter(f=>f.kind==='fel').length;if(n)return `<span class="pill p-fel">${n} fel</span>`;const late=['V','M','Å'].some(k=>active(o,k).length&&ctrlState(o,k)==='late');return late?'<span class="pill p-warn">Kontroll försenad</span>':'<span class="pill p-ok">OK</span>'}
+function vList(){
+  const so=servOnly();{const c=k=>vis().filter(o=>o.kind===k).length,ot=kindF==='fordon'?'utrustning':'fordon';if(!c(kindF)&&c(ot))kindF=ot}let L=vis().filter(o=>o.kind===kindF).sort(byL);
+  if(q)L=L.filter(o=>(o.id+' '+o.name+' '+o.reg+' '+o.type+' '+o.team).toLowerCase().includes(q.toLowerCase()));
+  if(flt==='oos')L=L.filter(o=>o.oos);if(flt==='fel')L=L.filter(o=>openFel(o).some(f=>f.kind==='fel'));if(flt==='late')L=L.filter(o=>['V','M','Å'].some(k=>active(o,k).length&&ctrlState(o,k)==='late'));
+  const n=k=>vis().filter(o=>o.kind===k).length;const both=n('fordon')&&n('utrustning');
+  const row=o=>{const sv=access(o)==='serv';const ns=openFel(o).filter(f=>f.kind==='skada').length;return `<button class="veh" data-a="open" data-id="${o.id}"><span class="plate${isReg(o)?'':' nr'}">${esc(lbl(o))}</span><span><b>${esc(nm(o))}</b><small>${(x=>x?esc(x)+' · ':'')(lbl(o)===o.id?o.reg:o.id)}${esc(o.team)}${!sv?` · vecka ${ctrlState(o,'V')==='late'?'<span style="color:var(--fel);font-weight:600">försenad</span>':'klar '+fd(o.last.V)}`:' · bara skadekontroll'}</small></span>${sv?(ns?`<span class="pill p-warn">${ns} skador</span>`:''):stPill(o)}</button>`};
+  const mine=L.filter(o=>own(o)),rest=L.filter(o=>!own(o));const split=!me().admin&&mine.length&&rest.length;
+  return `<div class="seg" style="align-items:center;flex-wrap:nowrap">${sOpen?`<input class="search" id="q" type="search" placeholder="Sök nummer, regnr eller typ" value="${esc(q)}"><button class="sbtn" data-a="sclose" aria-label="Stäng sök">${ic('x')}</button>`:`${both||kindF==='fordon'?`<button class="chip ${kindF==='fordon'?'on':''}" data-a="kind" data-k="fordon">Fordon (${n('fordon')})</button>`:''}${both||kindF==='utrustning'?`<button class="chip ${kindF==='utrustning'?'on':''}" data-a="kind" data-k="utrustning">Redskap (${n('utrustning')})</button>`:''}<button class="sbtn" data-a="sopen" aria-label="Sök">${ic('find')}</button>`}</div>
+  ${so?'':`<div class="seg">${[['alla','Alla'],['fel','Har fel'],['late','Försenade'],['oos','Ur drift']].map(([k,t])=>`<button class="chip ${flt===k?'on':''}" data-a="flt" data-k="${k}">${t}</button>`).join('')}</div>`}
+  ${split?`<h3 class="sec" style="margin-top:4px">Mina ${kindF==='fordon'?'fordon':'redskap'} <small class="mut">${mine.length}</small></h3><div class="list">${mine.map(row).join('')}</div><h3 class="sec" style="border-top:2px solid var(--line);padding-top:16px">Övriga <small class="mut">${rest.length}</small></h3><div class="list">${rest.map(row).join('')}</div>`:`<div class="list">${L.map(row).join('')||'<div class="empty">Inga träffar.</div>'}</div>`}`;
+}
+function ctrlBtn(o,k,icn){const a=active(o,k).length;if(!a)return '';const st=ctrlState(o,k);const n=diff(ctrlDue(o,k));
+  return `<button class="big ${st==='late'?'late due':st==='due'?'due':''}" data-a="run" data-k="${k}">${ic(icn)}<b>${KN[k]}</b><small>${st==='late'?`Försenad ${-n} ${-n===1?'dag':'dagar'}`:st==='due'?'Dags '+rel(n):'Klar '+fd(o.last[k])} · ${a} punkter</small></button>`}
+function vVeh(){
+  const o=O(cur().id);const sk=openFel(o).filter(f=>f.kind==='skada');const fl=openFel(o).filter(f=>f.kind==='fel');
+  const mt=db.maint.filter(m=>m.obj===o.id&&!m.hide);const mdue=mt.filter(m=>mNext(m).st!=='ok').length;
+  const serv=access(o)==='serv';
+  return `<div class="hero"><div class="htop"><h2>${esc(o.model||o.name)}</h2>${(x=>x&&shows(o,'nr')?`<span class="pill">${esc(x)}</span>`:'')(lbl(o)===o.id?o.reg:o.id)}</div>
+  ${stBadge(o)}<div class="who">${o.resp?`<div><small>Ansvarig</small><b>${esc(U(o.resp).n)}</b></div>`:(L=>L.length?`<div><small>Samordnare</small><b>${esc(L.map(u=>u.n).join(', '))}</b></div>`:'')(samoFor(o))}${(x=>x?`<div><small>Bilansvarig</small><b>${esc(x.n)}</b></div>`:'')(carOf(o))}</div>${(o.teams2||[]).length?`<div class="meta" style="margin-top:8px;font-size:14.5px">Delas av ${esc([o.team,...o.teams2].join(' och '))}</div>`:''}
+  ${serv||!shows(o,'meter')?'':`<div class="meter"><span><small style="opacity:.8">${o.unit==='km'?'Mätarställning':'Drifttimmar'}, avläst ${fd(o.meterDate)}</small><br><strong>${nf(o.meter)} ${o.unit}</strong></span><button class="btn sm" data-a="meter">Rapportera</button></div>`}</div>
+  ${o.oos?`<div class="banner"><div>Ur drift sedan ${fd(o.oos.d)}<br><span>${esc(o.oos.why)}</span></div>${canManage()?'<button class="btn sm" data-a="oosoff">Åter i drift</button>':''}</div>`:''}
+  ${serv?!shows(o,'S')?'<div class="empty">Ingen skadekontroll för det här redskapet.</div>':`<div class="grid2"><button class="big felb" data-a="run" data-k="S" style="grid-column:1/-1">${ic('dmg')}<b>Skadekontroll</b><small>Tidigare skador och ny skada</small></button></div>`:
+  `<div class="grid2">${ctrlBtn(o,'V','week')}${ctrlBtn(o,'M','month')}${ctrlBtn(o,'Å','year')}
+  <button class="big felb" data-a="report">${ic('alert')}<b>Felanmälan</b><small>Rapportera fel</small></button>
+  ${shows(o,'S')?`<button class="big" data-a="run" data-k="S">${ic('dmg')}<b>Skadekontroll</b><small>${sk.length} registrerade skador</small></button>`:''}
+  <button class="big ${mdue?'due':''}" data-a="vmaint">${ic('wrench')}<b>Underhåll</b><small>${mdue?mdue+' att göra':mt.length+' punkter, inget akut'}</small></button>
+  <button class="big" data-a="log">${ic('hist')}<b>Historik</b><small>Kontroller, fel och ändringar</small></button>
+  ${canManage()?`<button class="big" data-a="settings">${ic('gear')}<b>Inställningar</b><small>Utökade inställningar för ${o.kind==='fordon'?'fordonet':'redskapet'}</small></button>`:''}</div>`}
+  ${fl.length&&!serv?`<h3 class="sec">Öppna fel</h3>${fl.map(felCard).join('')}`:''}
+  <h3 class="sec">Registrerade skador</h3>${sk.length?sk.map(felCard).join(''):'<p class="mut">Inga registrerade skador.</p>'}`;
+}
+const felTit=f=>f.title||(x=>x.length>48?x.slice(0,46).trim()+'…':x)(f.txt.split(/[:.,]/)[0].trim()||f.cat||'Fel');
+function felCard(f){const o=O(f.obj);const t=felTit(f);const showTxt=f.txt.replace(/[.\s]+$/,'')!==t;return `<div class="fel">${f.photo?photoHTML(f.photo):`<span class="thumb" style="display:grid;place-items:center;color:var(--mut)">${ic(f.kind==='skada'?'dmg':'alert','width:26px;height:26px')}</span>`}<div>
+  <div class="row" style="align-items:flex-start"><b class="ftit">${esc(t)}</b>${f.status==='Öppen'?(f.usable==='Nej'?'<span class="pill p-off">Ur drift</span>':f.usable==='Begränsat'?'<span class="pill p-warn">Begränsat</span>':''):'<span class="pill p-ok">Åtgärdad</span>'}</div>
+  <div class="fobj"><span class="plate sm${isReg(o)?'':' nr'}">${esc(lbl(o))}</span><span>${esc(nm(o))}</span></div>${showTxt?`<p>${esc(f.txt)}</p>`:''}<div class="mut">${fd(f.d)} · ${esc(U(f.by).n)} · ${esc(f.src)}${f.loc?' · '+esc(f.loc):''}${f.fixed?` · åtgärdad av ${esc(f.fixed)}`:''}</div>
+  ${!f.photo&&f.status==='Öppen'?'<div class="note">Inget foto bifogat</div>':''}
+  ${f.status==='Öppen'&&canManage()?`<div style="margin-top:8px"><button class="btn sm" data-a="fix" data-id="${f.id}">Markera åtgärdad</button></div>`:''}</div></div>`}
+/* ---------- snabbval ---------- */
+const LI=(p)=>`<svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const LAMPS=[
+ ['tryck','Däcktryck',LI('<path d="M7,9 Q4,16 7,23 L9,26 L23,26 L25,23 Q28,16 25,9"/><path d="M6,27 L26,27 M9,26 L9,28 M13,26 L13,28 M19,26 L19,28 M23,26 L23,28"/><path d="M16,10 L16,18"/><circle cx="16" cy="22" r=".8" fill="currentColor"/>')],
+ ['airbag','Airbag / SRS',LI('<circle cx="11" cy="6" r="2.5"/><path d="M10,10 L8,19 L14,19 L17,27 M8,19 L6,27"/><path d="M10,12 L16,15"/><circle cx="22" cy="17" r="6"/>')],
+ ['motor','Motorlampa',LI('<path d="M5,13 L5,21 M5,17 L8,17 M8,12 L8,23 L22,23 L25,20 L28,20 L28,13 L25,13 L22,10 L14,10 L14,8 L10,8 L10,10 L12,10 L12,12 Z"/>')],
+ ['avgas','Avgasrening',LI('<path d="M4,20 L13,20 L13,14 L4,14"/><rect x="13" y="12" width="9" height="10" rx="2"/><path d="M22,17 L26,17"/><path d="M27,12 q2,1 0,2 q-2,1 0,2 M27,19 q2,1 0,2 q-2,1 0,2"/>')],
+ ['glod','Glödstift',LI('<path d="M4,16 q2,-6 4,0 q2,6 4,0 q2,-6 4,0 q2,6 4,0 q2,-6 4,0 q2,6 4,0"/><path d="M4,22 L28,22"/>')],
+ ['olja','Oljetryck',LI('<path d="M4,15 L9,15 L11,18 L22,18 L27,13 L24,13 L21,16 L11,16 M11,18 L11,22 L22,22 L22,18"/><path d="M27,18 q1.5,2 0,3 q-1.5,-1 0,-3"/>')],
+ ['batt','Batteri / laddning',LI('<rect x="5" y="10" width="22" height="15" rx="2"/><path d="M9,10 L9,7 L12,7 L12,10 M20,10 L20,7 L23,7 L23,10 M9,17 L13,17 M19,17 L23,17 M21,15 L21,19"/>')],
+ ['broms','Bromssystem',LI('<circle cx="16" cy="16" r="7"/><path d="M7,9 Q3,16 7,23 M25,9 Q29,16 25,23 M16,12 L16,17"/><circle cx="16" cy="20" r=".8" fill="currentColor"/>')],
+ ['temp','Kylvätsketemp.',LI('<path d="M16,5 L16,19 M16,8 L20,8 M16,12 L20,12 M16,16 L20,16"/><circle cx="16" cy="21" r="2.5"/><path d="M5,25 q3,-2 5.5,0 t5.5,0 t5.5,0 t5.5,0"/>')]];
+const LIGHTS=['Halvljus','Helljus','Dimljus','Blinkers','Bakljus','Bromsljus','Backljus','Nummerskyltsbelysning','Varningsljus/rotorljus'];
+const DTYPES=['Repa','Buckla','Skrap','Stenskott','Spricka','Kantstött fälg','Skadat däck','Krockad'];
+const qKind=i=>i.id==='bransle'?'adblue':i.id==='broms'?'broms':i.id==='monster'||/däckkontroll/i.test(i.t)?'dack':i.id==='instr'||/varningslamp/i.test(i.t)?'lamp':(i.id==='belys'||/belysning|bromsljus|blinkers/i.test(i.t))?'ljus':null;
+function quickHTML(i){const q=qKind(i);if(!q)return '';draft.q=draft.q||{};draft.sd=draft.sd||{};const sel=draft.q[i.id]||[];
+  if(q==='lamp')return `<div class="field"><span class="lbl">Vilken lampa lyser? <small class="mut" style="font-weight:400">Välj en eller flera</small></span><div class="lamps">${LAMPS.map(([k,t,svg])=>`<button class="lamp ${sel.includes(t)?'on':''}" data-a="qpick" data-i="${i.id}" data-v="${t}">${svg}<span>${t}</span></button>`).join('')}</div></div>`;
+  if(q==='adblue')return `<div class="field"><span class="lbl">Vad är fel? <small class="mut" style="font-weight:400">Välj ett eller flera</small></span><div class="locs">${['Fyllt','Indikerar tomt','Varnar för fel','Går inte att fylla'].map(t=>`<button class="chip ${sel.includes(t)?'on':''}" data-a="qpick" data-i="${i.id}" data-v="${t}">${t}</button>`).join('')}</div></div>`;
+  if(q==='broms')return `<div class="field"><span class="lbl">Vad märks? <small class="mut" style="font-weight:400">Välj ett eller flera</small></span><div class="locs">${['Gnisslar','Skrapar','Vibrerar','Drar snett'].map(t=>`<button class="chip ${sel.includes(t)?'on':''}" data-a="qpick" data-i="${i.id}" data-v="${t}">${t}</button>`).join('')}</div></div>`;
+  if(q==='dack')return `<div class="field"><span class="lbl">Vilket däck? <small class="mut" style="font-weight:400">i färdriktningen, välj ett eller flera</small></span><div class="grid2">${['Vänster fram','Höger fram','Vänster bak','Höger bak'].map(t=>`<button class="chip ${sel.includes(t)?'on':''}" style="padding:10px" data-a="qpick" data-i="${i.id}" data-v="${t}">${t}</button>`).join('')}</div></div>`;
+  return `<div class="field"><span class="lbl">Vad är trasigt? <small class="mut" style="font-weight:400">Välj en eller flera</small></span><div class="locs">${LIGHTS.map(t=>`<button class="chip ${sel.includes(t)?'on':''}" data-a="qpick" data-i="${i.id}" data-v="${t}">${t}</button>`).join('')}</div></div>
+  <div class="field"><span class="lbl">Vilken sida? <small class="mut" style="font-weight:400">i färdriktningen</small></span><div class="seg" style="margin:0">${['Vänster','Höger','Båda'].map(s=>`<button class="chip ${draft.sd[i.id]===s?'on':''}" data-a="qside" data-i="${i.id}" data-v="${s}">${s}</button>`).join('')}</div></div>`}
+const quickTxt=i=>{const q=qKind(i),sel=(draft.q||{})[i.id]||[];if(!q||!sel.length)return '';const sd=(draft.sd||{})[i.id];return (q==='lamp'?'Lyser: ':q==='dack'?'Gäller: ':q==='broms'?'Bromsarna: ':q==='adblue'?'':'Trasigt: ')+sel.join(', ')+(sd&&q==='ljus'?(sd==='Båda'?', båda sidor':', '+sd.toLowerCase()+' sida'):'')};
+const quickTitle=i=>{const q=qKind(i),sel=(draft.q||{})[i.id]||[];if(!q||!sel.length)return i.t;const sd=(draft.sd||{})[i.id];return q==='adblue'?'AdBlue: '+sel.join(', ').toLowerCase():q==='broms'?'Bromsar: '+sel.join(', ').toLowerCase():q==='dack'?'Lågt mönsterdjup: '+sel.join(', ').toLowerCase():q==='lamp'?'Varningslampa: '+sel.join(', '):sel.join(', ')+(sd&&sd!=='Båda'?' '+sd.toLowerCase():'')+' trasig'+(sel.length>1?'a':'')};
+
+function vRun(){
+  const o=O(cur().id),k=cur().k;if(k==='S')return vDmg(o);const L=k==='S'?db.dmg.items:active(o,k);
+  if(!draft)draft={ans:{},cm:{},ph:{},loc:{},usable:'',val:''};
+  const done=L.filter(i=>i.a[0]==='VAL'?draft.val!=='':draft.ans[i.id]).length;
+  const devs=L.filter(i=>draft.ans[i.id]&&isDev(i,draft.ans[i.id]));
+  const prev=k==='S'?openFel(o).filter(f=>f.kind==='skada'):[];
+  return `<p class="mut" style="margin:0 0 12px">${esc(lbl(o))} ${esc(nm(o))}${k==='S'?'':` · ${L.length} punkter`}</p>
+  ${k==='S'?`<h3 class="sec" style="margin-top:0">Tidigare skador</h3>${prev.length?prev.map(f=>`<div class="fel">${photoHTML(f.photo)||`<span class="thumb"></span>`}<div><b>${esc(f.loc||'okänd plats')}</b><p>${esc(f.txt)}</p><div class="mut">${fd(f.d)}</div></div></div>`).join(''):'<p class="mut">Inga tidigare skador registrerade.</p>'}<h3 class="sec">Nya skador</h3>`:''}
+  ${L.map(i=>{const a=draft.ans[i.id];const dv=a&&isDev(i,a);
+    if(i.a[0]==='VAL')return `<div class="item ${draft.val!==''?'done':''}"><h3>${esc(i.t)}</h3><div class="row"><input type="number" inputmode="numeric" id="val" value="${esc(draft.val)}" placeholder="Senast ${nf(o.meter)}"><b style="flex:none">${o.unit==='km'?'km':'h'}</b></div><div class="note">Förra avläsningen: ${nf(o.meter)} ${o.unit}, ${fd(o.meterDate)}</div></div>`;
+    const ex=a==='Befintlig skada'||a==='Ny skada anmäld';
+    return `<div class="item ${dv?'dev':a?'done':''}"><h3>${esc(i.t)}${i.own?'<span class="own">Egen punkt</span>':''}</h3>${i.d?`<p class="mut" style="margin:-6px 0 10px;font-size:14.5px">${esc(i.d)}</p>`:''}<div class="ans">${i.a.map((x,j)=>`<button data-a="ans" data-i="${i.id}" data-v="${esc(x)}" class="${ex&&(x==='Skador finns'||x==='Skada')?'sel-mid':a===x?(j===0?'sel-ok':OKMID.includes(x)?'sel-mid':'sel-fel'):''}">${esc(x)}</button>`).join('')}</div>${i.info&&i.info[a]?`<div class="infobox">${ic('info','width:20px;height:20px;flex:none')}<div>${esc(i.info[a].replace('{reg}',o.reg?' ('+o.reg+')':'')).replace(/\n\n/g,'<br><br>')}</div></div>`:''}${ex?`<div class="note" style="margin-top:8px">${a==='Befintlig skada'?'Bara befintliga skador, ingen ny anmäld.':'Ny skada är anmäld och markerad på skissen.'}</div>`:''}
+    ${dv?`${k==='S'?`<div class="field"><span class="lbl">Var på fordonet sitter skadan?</span><div class="locs">${db.dmg.locs.map(l=>`<button class="chip ${draft.loc[i.id]===l?'on':''}" data-a="loc" data-i="${i.id}" data-v="${l}">${l}</button>`).join('')}</div></div>`:''}
+      ${k!=='S'?quickHTML(i):''}<div class="field"><label for="cm-${i.id}">${k!=='S'&&qKind(i)?'Kommentar (valfritt)':'Beskriv '+(k==='S'?'skadan':'felet')}</label><textarea id="cm-${i.id}" data-cm="${i.id}" placeholder="Vad har hänt?">${esc(draft.cm[i.id]||'')}</textarea></div>
+      <div class="photo">${draft.ph[i.id]?photoHTML(draft.ph[i.id])+`<button class="btn sm" data-a="unph" data-i="${i.id}">Ta bort</button>`:`<button class="btn sm" data-a="ph" data-i="${i.id}">${ic('cam','width:18px;height:18px;vertical-align:-4px')} Bifoga foto</button>`}</div>`:''}</div>`}).join('')}
+  ${devs.length?`<div class="item ${draft.usable==='Nej, ur drift'?'dev':draft.usable?'done':''}"><h3>Kan fordonet användas?</h3><div class="ans">${['Ja','Begränsat','Nej, ur drift'].map((x,j)=>`<button data-a="usable" data-v="${x}" class="${draft.usable===x?['sel-ok','sel-mid','sel-fel'][j]:''}">${x}</button>`).join('')}</div>${draft.usable==='Nej, ur drift'&&o.mailOOS?'<div class="note">Admin får ett mejl om att fordonet är ur drift.</div>':''}</div>`:''}
+  <div style="height:8px"></div>`;
+}
+const isDev=(i,a)=>a!==i.a[0]&&!OKMID.includes(a);
+function runFooter(){const o=O(cur().id),k=cur().k;if(k==='S')return dmgFooter();const L=k==='S'?db.dmg.items:active(o,k);const done=L.filter(i=>i.a[0]==='VAL'?draft.val!=='':draft.ans[i.id]).length;const pct=Math.round(done/L.length*100);
+  return `<div class="sticky"><div class="prog">${done} av ${L.length} besvarade<div class="bar"><i style="width:${pct}%"></i></div></div>${done<L.length?`<button class="btn sm" data-a="allok">${k==='S'?'Inga nya skador':'Resten OK'}</button>`:''}<button class="btn pri" data-a="submit" ${done<L.length?'disabled':''}>Skicka</button></div>`}
+function vReport(){const o=O(cur().id);if(!draft)draft={txt:'',cat:'Övrigt',ph:'',usable:'Ja'};const rd=o.kind!=='fordon';
+  return `<p class="mut" style="margin:0">${esc(lbl(o))} ${esc(nm(o))}</p>
+  ${rd?`<div class="field"><label for="ftxt">Beskriv felet</label><textarea id="ftxt" style="min-height:120px" placeholder="T.ex. kedjan hoppar av, startar inte, läcker olja">${esc(draft.txt)}</textarea></div>`:`<div class="field"><label for="cat">Vad gäller felet?</label><select id="cat">${['Motor','Bromsar','Belysning','Däck','Kaross','Hydraulik','Elsystem','Säkerhet','Redskap','Övrigt'].map(c=>`<option ${draft.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="field"><label for="ftit">Rubrik</label><input id="ftit" type="text" maxlength="60" value="${esc(draft.title||'')}" placeholder="T.ex. Blinker höger trasig"></div>
+  <div class="field"><label for="ftxt">Beskriv felet</label><textarea id="ftxt" placeholder="T.ex. höger blinker fungerar inte">${esc(draft.txt)}</textarea></div>`}
+  <div class="field"><span class="lbl">Foto</span><div class="photo" style="margin:0">${draft.ph?photoHTML(draft.ph)+'<button class="btn sm" data-a="unph1">Ta bort</button>':`<button class="btn" data-a="ph1">${ic('cam','width:20px;height:20px;vertical-align:-5px')} Ta eller välj foto</button>`}</div></div>
+  <div class="field"><span class="lbl">Kan ${rd?'redskapet':'fordonet'} användas?</span><div class="ans">${['Ja','Begränsat','Nej, ur drift'].map((x,j)=>`<button data-a="usable" data-v="${x}" class="${draft.usable===x?['sel-ok','sel-mid','sel-fel'][j]:''}">${x}</button>`).join('')}</div></div>
+  <button class="btn fel wide" data-a="sendrep" style="margin-top:8px">Skicka felanmälan</button>`}
+function vLog(){const o=O(cur().id);const L=db.logs.filter(l=>l.obj===o.id).sort((a,b)=>b.d.localeCompare(a.d));
+  return `<p class="mut" style="margin:0 0 8px">${esc(lbl(o))} ${esc(nm(o))}</p>${L.map(l=>`<div class="log"><time>${fd(l.d)}</time><div><b>${esc(l.k)}</b><div>${esc(l.txt)}</div><div class="mut">${esc(U(l.by).n)}</div></div></div>`).join('')}`}
+function vMeter(){const o=O(cur().id);return `<p class="mut" style="margin:0">${esc(lbl(o))} ${esc(nm(o))}</p><div class="field"><label for="mv">${o.unit==='km'?'Mätarställning (km)':'Drifttimmar (h)'}</label><input id="mv" type="number" inputmode="numeric" placeholder="Senast ${nf(o.meter)}"></div><p class="note">Avläses manuellt. Värdet styr underhåll som går på drifttimmar.</p><button class="btn pri wide" data-a="savemeter">Spara</button>`}
+function maintRow(m,showObj){const n=mNext(m);const o=O(m.obj);return `<button class="veh" data-a="medit" data-id="${m.id}">${showObj?`<span class="plate${isReg(o)?'':' nr'}">${esc(lbl(o))}</span>`:`<span class="kk">${ic('wrench','width:16px;height:16px')}</span>`}<span><b>${esc(m.n)}</b><small>${showObj?esc(nm(o))+' · ':''}${esc(n.txt)}</small></span>${m.hide?'<span class="pill" style="background:var(--panel)">Dold</span>':n.st==='late'?'<span class="pill p-fel">Försenad</span>':n.st==='due'?'<span class="pill p-warn">Snart</span>':''}</button>`}
+function vVMaint(){const o=O(cur().id);const L=db.maint.filter(m=>m.obj===o.id&&(canManage()||!m.hide));
+  return `<p class="mut" style="margin:0 0 12px">${esc(lbl(o))} ${esc(nm(o))} · ${o.unit==='h'?nf(o.meter)+' h':nf(o.meter)+' km'}</p><div class="list">${L.map(m=>maintRow(m,false)).join('')}</div>
+  ${canManage()?`<button class="btn wide" style="margin-top:14px" data-a="madd">${ic('plus','width:18px;height:18px;vertical-align:-4px')} Lägg till underhåll</button>`:''}`}
+function vMEdit(){const m=cur().id==='new'?draft:db.maint.find(x=>x.id===cur().id);if(!m)return '';const o=O(m.obj);const n=cur().id==='new'?null:mNext(m);const ed=canManage();
+  const dis=ed?'':'disabled';
+  return `<p class="mut" style="margin:0">${esc(lbl(o))} ${esc(nm(o))}</p>
+  ${n?`<div class="card" style="margin:12px 0"><div class="row"><b style="font-size:20px;font-family:'Barlow Semi Condensed'">${esc(m.n)}</b>${n.st==='late'?'<span class="pill p-fel">Försenad</span>':n.st==='due'?'<span class="pill p-warn">Snart</span>':'<span class="pill p-ok">OK</span>'}</div>
+  <div class="rows"><div class="row"><span class="mut">Intervall</span><b>${intTxt(m)}</b></div><div class="row"><span class="mut">Senast utfört</span><b>${fd(m.last)}${m.u==='timmar'?` vid ${nf(m.lastH)} h`:''}</b></div><div class="row"><span class="mut">Nästa</span><b style="text-align:right">${esc(n.txt)}</b></div><div class="row"><span class="mut">Påminnelse</span><b style="text-align:right">${esc(remTxt(m))}</b></div></div>
+  ${access(o)==='full'?`<button class="btn pri wide" data-a="mdone" style="margin-top:10px">Markera som utfört i dag</button>`:''}</div>`:''}
+  ${ed?`<h3 class="sec">${n?'Ändra':'Nytt underhåll'}</h3>
+  <div class="field"><label for="mn">Benämning</label><input id="mn" type="text" value="${esc(m.n)}" ${dis}></div>
+  <div class="grid2"><div class="field"><label for="mu">Intervall</label><select id="mu" ${dis}>${Object.entries(UNIT).map(([k,t])=>`<option value="${k}" ${m.u===k?'selected':''}>${t}</option>`).join('')}</select></div>
+  ${m.u==='datum'?`<div class="field"><label for="mmd">Datum varje år</label><input id="mmd" type="text" placeholder="MM-DD" value="${esc(m.md)}"></div>`:`<div class="field"><label for="me">Var ${m.u==='timmar'?'(timmar)':'(antal)'}</label><input id="me" type="number" value="${m.e}"></div>`}</div>
+  <div class="grid2">${m.u==='timmar'?`<div class="field"><label for="mrh">Påminn när kvar (h)</label><input id="mrh" type="number" value="${m.remH}"></div>`:`<div class="field"><label for="mrd">Påminn dagar innan</label><input id="mrd" type="number" value="${m.remDays}"></div>`}
+  <div class="field"><label for="mrt">Klockslag</label><input id="mrt" type="text" value="${esc(m.remTime)}"></div></div>
+  <div class="field"><label for="mto">Påminnelse till</label><select id="mto"><option value="fa" ${m.to==='fa'?'selected':''}>Fordonsansvarig</option><option value="anv" ${m.to==='anv'?'selected':''}>Användare</option></select></div>
+  <label class="row card" style="margin:12px 0"><span>Dölj på det här fordonet<br><small class="mut">Kan slås på igen under fordonets Inställningar</small></span><input type="checkbox" class="sw" id="mhide" ${m.hide?'checked':''}></label>
+  <button class="btn pri wide" data-a="msave">Spara</button>
+  <p class="note">Intervallet här gäller bara det här ${o.kind==='fordon'?'fordonet':'redskapet'}. Förval för påminnelse: vecka samma dag kl 08.00, månad 3 dagar innan, år 14 dagar innan.</p>`:''}`}
+function vSettings(){const o=O(cur().id);const all=items(o);const fas=db.users.filter(u=>u.fa||u.admin);
+  if(!draft)draft={t:'',a:'OK|FEL',k:'V'};
+  return `<div class="autosave">${ic('info','width:16px;height:16px;flex:none')}Ändringar på den här sidan sparas direkt.</div><p class="mut" style="margin:0">${esc(lbl(o))} ${esc(nm(o))}</p>
+  ${o.kind==='fordon'?`<div class="field"><label for="sbody">Skiss vid skadekontroll</label><select id="sbody">${BODIES.map(([k,t])=>`<option value="${k}" ${bodyOf(o)===k?'selected':''}>${t}</option>`).join('')}</select></div>`:''}
+  <div class="field"><label for="otype">Mall</label><select id="otype"><option value="" ${!o.type?'selected':''}>Ingen mall, bara skadekontroll</option>${Object.keys(db.tpls).filter(t=>wpOk(o.wp,t)||t===o.type).map(t=>`<option ${o.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  ${o.kind==='fordon'?`<div class="field"><label for="sbil">Bilansvarig</label><select id="sbil"><option value="">Ingen vald</option>${db.users.filter(u=>!u.admin&&u.wp===o.wp).sort((a,b)=>a.n.localeCompare(b.n,'sv')).map(u=>`<option value="${u.id}" ${u.bil&&u.car===o.id?'selected':''}>${esc(u.n)}${u.bil&&u.car&&u.car!==o.id&&O(u.car)?' (har i dag '+esc(lbl(O(u.car)))+')':''}</option>`).join('')}</select><small class="mut">Får mejl vid fel och skador på fordonet och visas på fordonskortet. En person kan vara bilansvarig för en bil.</small></div>`:''}
+  <h3 class="sec" style="margin-top:6px">Visas på fordonssidan</h3><div class="card rows">${[['V','Veckokontroll'],['M','Månadskontroll'],['Å','Årskontroll'],['S','Skadekontroll'],['meter',o.unit==='km'?'Mätarställning':'Drifttimmar'],['nr',lbl(o)===o.id?'Registreringsnummer':'Internnummer']].map(([k,t])=>`<label class="row"><span>${t}${k==='meter'?'<br><small class="mut">Rutan överst på fordonssidan</small>':k==='nr'?`<br><small class="mut">${esc((lbl(o)===o.id?o.reg:o.id)||'Saknas')} till höger om benämningen</small>`:''}</span><input type="checkbox" class="sw" data-show="${k}" ${shows(o,k)?'checked':''}></label>`).join('')}</div>
+  <p class="note" style="margin:6px 0 12px">En avstängd kontroll visas inte och ger inga påminnelser.</p>
+  ${(L=>L.length?`<h3 class="sec">Underhåll på fordonet</h3><div class="card rows">${L.map(m=>`<div class="row"><button class="mrow" data-a="medit" data-id="${m.id}"><b>${esc(m.n)}</b>${m.own?' <span class="tag">Eget intervall</span>':''}<br><small class="mut">${intTxt(m)} · <u>Ändra</u></small></button><span><input type="checkbox" class="sw" data-mshow="${m.id}" ${m.hide?'':'checked'}></span></div>`).join('')}</div><p class="note" style="margin:6px 0 12px">Tryck på ett underhåll för att ställa ett eget intervall för just ${o.kind==='fordon'?'det här fordonet':'det här redskapet'}. Brytaren stänger av underhåll som inte gäller, t.ex. besiktning.${lightV(o)?' På personbilar, lätta lastbilar (t.ex. flakbilar) och minibussar är underhållen avstängda från början.':''}</p>`:'')(db.maint.filter(m=>m.obj===o.id))}
+  <div class="card rows"><label class="row"><span>${o.kind==='fordon'?'Fordonet':'Redskapet'} är ur drift<br><small class="mut">Trasigt och får inte användas. Slå av när felet är åtgärdat.</small></span><input type="checkbox" class="sw" id="oos" ${o.oos?'checked':''}></label></div>
+  ${['V','M','Å'].map(k=>{const L=all.filter(i=>i.k===k);if(!L.length)return '';return `<h3 class="sec">${KN[k]} <small class="mut">${L.filter(i=>!o.off.includes(i.id)).length} av ${L.length} på</small></h3><div class="card rows">${L.map(i=>`<label class="row"><span>${esc(i.t)}${i.own?'<span class="own" style="font-size:12px;font-weight:600;color:var(--green);background:var(--green2);border-radius:6px;padding:1px 6px;margin-left:6px">Egen</span>':''}${i.tplOwn?' <span class="tag">Mall</span>':''}<br><small class="mut">${esc(i.a.join(' / ').replace('VAL','Värde'))}</small></span><span style="display:flex;gap:8px;align-items:center">${i.own?`<button class="ib" style="color:var(--fel)" data-a="delown" data-i="${i.id}" aria-label="Ta bort">${ic('x','width:18px;height:18px')}</button>`:''}<input type="checkbox" class="sw" data-tog="${i.id}" ${o.off.includes(i.id)?'':'checked'}></span></label>`).join('')}</div>`}).join('')}
+  <h3 class="sec">Lägg till egen punkt</h3><div class="card">
+  <div class="field" style="margin-top:0"><label for="nt">Punkt</label><input id="nt" type="text" placeholder="T.ex. Snökedjor finns i hytten" value="${esc(draft.t)}"></div>
+  <div class="field"><label for="na">Svarsalternativ (första = OK)</label><select id="na">${['OK|FEL','Finns|Saknas','OK|Fyllt på|FEL','Ja|Nej','OK|Slitet eller skadat'].map(x=>`<option value="${x}" ${draft.a===x?'selected':''}>${x.replaceAll('|',' / ')}</option>`).join('')}</select></div>
+  <div class="field"><span class="lbl">Kontroll</span><div class="seg" style="margin:0">${['V','M','Å'].map(k=>`<button class="chip ${draft.k===k?'on':''}" data-a="nk" data-k="${k}">${KN[k]}</button>`).join('')}</div></div>
+  <button class="btn pri wide" data-a="addown">Lägg till</button></div>`}
+function vTodo(){const L=todo();if(servOnly())return '<div class="empty">Servicegruppen har inga påminnelser.</div>';
+  return `<p class="mut" style="margin:0 0 12px">${!me().admin?`Kontroller och underhåll för ${(L=>L.length===1?(L[0].kind==='fordon'?'det fordon':'det redskap'):'de '+kinds(L))(vis().filter(o=>own(o)))} du är kopplad till.`:'Allt som är försenat eller snart ska göras, för alla fordon.'} Påminnelser skickas kl 08.00.</p>
+  ${(()=>{const row=x=>x.kind==='ctrl'?`<button class="veh" data-a="todoctrl" data-id="${x.o.id}" data-k="${x.k}"><span class="plate${isReg(x.o)?'':' nr'}">${esc(lbl(x.o))}</span><span><b>${KN[x.k]}</b><small>${esc(x.o.name)} · ${x.st==='late'?'skulle gjorts '+fd(x.d):'dags '+rel(diff(x.d))}</small></span>${x.st==='late'?'<span class="pill p-fel">Försenad</span>':'<span class="pill p-warn">Snart</span>'}</button>`:maintRow(x.m,true);
+    const grp=(st,t)=>{const a=L.filter(x=>x.st===st);if(!a.length)return '';const c=a.filter(x=>x.kind==='ctrl').length,m=a.length-c;return `<h3 class="sec">${t} <small class="mut">${c} ${c===1?'kontroll':'kontroller'} · ${m} underhåll</small></h3><div class="list">${a.map(row).join('')}</div>`};
+    return L.length?grp('late','Försenade')+grp('due','Snart'):'<div class="empty">Inget att göra just nu.</div>'})()}`}
+function vFel(){const fv=f=>{const a=access(O(f.obj));return a==='full'||(a==='serv'&&f.kind==='skada')};let L=db.fel.filter(f=>f.status===felF&&fv(f));L.sort((a,b)=>b.d.localeCompare(a.d));
+  return `<div class="seg">${['Öppen','Åtgärdad'].map(s=>`<button class="chip ${felF===s?'on':''}" data-a="felf" data-k="${s}">${s==='Öppen'?'Öppna':'Åtgärdade'} (${db.fel.filter(f=>f.status===s&&fv(f)).length})</button>`).join('')}</div>${L.map(felCard).join('')||'<div class="empty">Inga.</div>'}`}
+const maintVis=()=>db.maint.filter(m=>{const o=O(m.obj);return o&&!m.hide&&!o.oos&&access(o)==='full'});
+function vMaint(){let L=maintVis();if(maintF!=='alla')L=L.filter(m=>O(m.obj).kind===maintF);
+  const g={late:[],due:[],ok:[]};L.forEach(m=>g[mNext(m).st].push(m));
+  const sortk=m=>{const n=mNext(m);return m.u==='timmar'?n.left*3:n.left};
+  return `<div class="seg">${[['alla','Alla'],['fordon','Fordon'],['utrustning','Utrustning']].map(([k,t])=>`<button class="chip ${maintF===k?'on':''}" data-a="maintf" data-k="${k}">${t}</button>`).join('')}</div>
+  ${[['late','Försenade'],['due','Påminnelse skickad'],['ok','Kommande']].map(([k,t])=>g[k].length?`<h3 class="sec">${t} <small class="mut">${g[k].length}</small></h3><div class="list">${g[k].sort((a,b)=>sortk(a)-sortk(b)).slice(0,k==='ok'?15:99).map(m=>maintRow(m,true)).join('')}</div>`:'').join('')}
+  <p class="note">Visar de 15 närmaste kommande. Underhåll för fordon ur drift visas inte här.</p>`}
+function vMer(){const u=me();
+  const rowb=(a,icn,t,s)=>`<button class="veh" data-a="${a}"><span class="kk" style="width:40px;height:40px;border-radius:10px">${ic(icn,'width:22px;height:22px')}</span><span><b>${t}</b><small>${s}</small></span><span></span></button>`;
+  return `<div class="card who" style="margin-bottom:14px"><span class="av">${u.n.split(' ').map(x=>x[0]).join('')}</span><div><b>${esc(u.n)}</b><div class="mut">${ROLEN(u)} · ${esc(u.wp)}</div></div></div>
+  <div class="list">${canManage()?(me().admin?rowb('wps','org','Verksamheter','Verksamheter, underavdelningar och personal'):'')+rowb('users','users','Användare',me().admin?'Fordonsansvariga, servicegrupp och användare':'Lägg till och ändra användare och servicegrupp'):''}
+  ${isFA()?rowb('objs','truck','Fordon och redskap',me().admin?'Lägg till, kopiera, ändra och ta bort':'Lägg till, kopiera och ändra'):''}${me().admin?rowb('tpls','tpl','Mallar','Färdiga checklistor per fordonstyp'):''}
+  ${!servOnly()?rowb('notes','mail','Notiser och mejl',`${db.notes.length} utskick (simulerade)`):''}
+  ${rowb('about','info','Om prototypen','Vad som är på riktigt och inte')}
+  ${rowb('reset','reset','Återställ testdata','Börja om med påhittad data')}</div>`}
+function vUsers(){const adm=me().admin;const L=adm?db.users:db.users.filter(u=>u.wp===me().wp&&(!u.admin&&!u.fa||u.id===meId));
+  const ini=u=>esc(u.n.split(' ').map(x=>x[0]).join(''));
+  return `<div class="seg" style="align-items:center;flex-wrap:nowrap">${sOpen?`<input class="search" id="q" type="search" placeholder="Sök namn, e-post eller grupp" value="${esc(q)}"><button class="sbtn" data-a="sclose" aria-label="Stäng sök">${ic('x')}</button>`:`<h3 style="font-size:22px;flex:1">Personer</h3><button class="btn sm pri" data-a="uedit" data-id="new">${ic('plus','width:16px;height:16px;vertical-align:-3px')} Ny</button><button class="sbtn" style="margin-left:0" data-a="sopen" aria-label="Sök">${ic('find')}</button>`}</div>
+  ${(()=>{const row=u=>`<button class="veh" data-a="uedit" data-id="${u.id}"><span class="av">${ini(u)}</span><span><b>${esc(u.n)}</b><small>${ROLEN(u)} · ${u.admin?'alla fordon':u.fa?u.objs.length+' fordon':u.showAll?`${u.objs.length} egna, ser alla`:u.objs.length?u.objs.length+' kopplade':u.serv?'skadekontroll':'inga fordon kopplade'}</small></span><span class="mut">›</span></button>`;
+    const subs=(w,us)=>{const S=[...(db.subs[w]||[]),''];return S.map(x=>{const a=us.filter(u=>(u.sub||'')===x||(x===''&&!(db.subs[w]||[]).includes(u.sub)));return a.length?`<div class="mut" style="font-weight:600;margin:12px 0 6px">${x?esc(x):'Utan underavdelning'} · ${a.length}</div><div class="list">${a.map(row).join('')}</div>`:''}).join('')};
+    if(q){const m=L.filter(u=>(u.n+' '+u.mail+' '+u.wp+' '+(u.sub||'')).toLowerCase().includes(q.toLowerCase()));return m.length?`<div class="list">${m.map(u=>row(u).replace('</small>',` · ${esc(u.wp||'ingen verksamhet')}${u.sub?' / '+esc(u.sub):''}</small>`)).join('')}</div>`:'<div class="empty">Inga träffar.</div>'}
+    const RL=[['admin','Admin',u=>u.admin,u=>'Ser och ändrar allt'],['fa','Fordonsansvarig',u=>u.fa&&!u.admin,u=>esc(u.wp||'ingen verksamhet')+' · '+u.objs.length+' objekt'],['samo','Samordnare',u=>u.samo&&!u.admin,u=>esc(u.wp)+(u.samoSub?' / '+esc(u.samoSub):', hela verksamheten')],['bil','Bilansvarig',u=>u.bil&&!u.admin,u=>(o=>o?esc(lbl(o))+' '+esc(nm(o)):'ingen bil vald')(O(u.car))],['serv','Servicegrupp',u=>u.serv&&!u.admin,u=>esc(u.wp||'ingen verksamhet')]];
+    const roles=`<h3 class="sec" style="margin-top:18px">Roller</h3><p class="mut" style="margin:-4px 0 10px">Personer med behörighet utöver förare.</p>${RL.map(([k,t,f,sub])=>{const us=L.filter(f).sort((a,b)=>a.n.localeCompare(b.n,'sv'));const id='det-r'+k;return `<details class="card" id="${id}" style="margin-bottom:10px" ${openDet.has(id)?'open':''}><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:10px"><b style="font-family:'Barlow Semi Condensed';font-size:19px">${t}</b><span class="mut">${us.length} ${us.length===1?'person':'personer'}</span></summary>${us.length?`<div class="list" style="margin-top:10px">${us.map(u=>`<button class="veh" data-a="uedit" data-id="${u.id}"><span class="av">${ini(u)}</span><span><b>${esc(u.n)}</b><small>${sub(u)}</small></span><span class="mut">›</span></button>`).join('')}</div>`:'<p class="mut">Ingen har den här rollen.</p>'}</details>`}).join('')}`;
+    if(!adm)return subs(me().wp,L)+roles;
+    const W=[...db.wps,''];return W.map((w,i)=>{const us=L.filter(u=>w?u.wp===w:!db.wps.includes(u.wp));if(!us.length&&!w)return '';const id='det-uw'+i;
+      return `<details class="card" id="${id}" style="margin-bottom:10px" ${openDet.has(id)?'open':''}><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:10px"><b style="font-family:'Barlow Semi Condensed';font-size:19px">${w?esc(w):'Ingen verksamhet'}</b><span class="mut">${us.length} ${us.length===1?'person':'personer'}</span></summary>${us.length?subs(w,us):'<p class="mut">Ingen personal.</p>'}</details>`}).join('')+roles})()}
+  <p class="note">${adm?'Klicka på en person för att ändra.':'Som fordonsansvarig kan du lägga till och ändra användare och servicegrupp.'} I den riktiga versionen hämtas personer från AD.</p>`}
+function vObjs(){let L=db.objs.filter(o=>o.kind===kindF).sort(byL);if(q)L=L.filter(o=>(o.id+' '+o.name+' '+o.reg+' '+o.type+' '+o.team).toLowerCase().includes(q.toLowerCase()));const n=k=>db.objs.filter(o=>o.kind===k).length;
+  return `<div class="seg" style="align-items:center;flex-wrap:nowrap">${sOpen?`<input class="search" id="q" type="search" placeholder="Sök nummer, regnr eller typ" value="${esc(q)}"><button class="sbtn" data-a="sclose" aria-label="Stäng sök">${ic('x')}</button>`:`<button class="chip ${kindF==='fordon'?'on':''}" data-a="kind" data-k="fordon">Fordon (${n('fordon')})</button><button class="chip ${kindF==='utrustning'?'on':''}" data-a="kind" data-k="utrustning">Redskap (${n('utrustning')})</button><button class="sbtn" data-a="sopen" aria-label="Sök">${ic('find')}</button>`}</div>
+  <button class="btn pri wide" data-a="oedit" data-id="new" style="margin-bottom:12px">${ic('plus','width:18px;height:18px;vertical-align:-4px')} Lägg till ${kindF==='fordon'?'fordon':'redskap'}</button>
+  ${q?'':(()=>{if(!bs.w)bs.w=me().wp||db.wps[0];const S=db.subs[bs.w]||[];return `<details class="card" id="det-bs" style="margin-bottom:12px" ${openDet.has('det-bs')?'open':''}><summary style="cursor:pointer;font-weight:600">${ic('gear','width:18px;height:18px;vertical-align:-4px')} Fordonskortet för en hel vagnpark</summary>
+  <p class="mut" style="margin:8px 0 4px">Välj vad som ska visas på fordonskortet för alla fordon eller redskap i en verksamhet eller underavdelning.</p>
+  <div class="field"><label for="bsW">Verksamhet</label><select id="bsW">${db.wps.map(w=>`<option ${bs.w===w?'selected':''}>${esc(w)}</option>`).join('')}</select></div>
+  <div class="grid2"><div class="field" style="margin:0"><label for="bsS">Gäller</label><select id="bsS"><option value="">Hela verksamheten</option>${S.map(x=>`<option ${bs.s===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+  <div class="field" style="margin:0"><label for="bsK">Typ</label><select id="bsK">${[['fordon','Fordon'],['utrustning','Redskap'],['alla','Alla']].map(([k,t])=>`<option value="${k}" ${bs.k===k?'selected':''}>${t}</option>`).join('')}</select></div></div>
+  <div class="rows" style="margin-top:10px">${SHOWK().map(([k,t])=>`<div class="row"><span>${k==='meter'?'Mätarställning / drifttimmar':t}</span><select id="bs_${k}" style="width:auto;min-width:120px">${[['','Ändra inte'],['1','Visa'],['0','Dölj']].map(([v,x])=>`<option value="${v}" ${(bs.v[k]||'')===v?'selected':''}>${x}</option>`).join('')}</select></div>`).join('')}</div>
+  <button class="btn pri wide" data-a="bshow" style="margin-top:12px">Använd på ${bsObjs().length} objekt</button></details>`})()}
+  ${(()=>{const row=o=>`<button class="veh" data-a="oedit" data-id="${o.id}"><span class="plate${isReg(o)?'':' nr'}">${esc(lbl(o))}</span><span><b>${esc(nm(o))}</b><small>${(x=>x?esc(x)+' · ':'')(lbl(o)===o.id?o.reg:o.id)}${esc(o.type||'Bara skadekontroll')}${db.tpls[o.type]?.active===false?' (inaktiv mall)':''} · ${esc([o.team,...(o.teams2||[])].join(' + '))}</small></span><span class="mut">›</span></button>`;
+    if(!L.length)return '<div class="empty">Inga träffar.</div>';
+    if(q)return `<div class="list">${L.map(o=>row(o).replace('</small>',' · '+esc(o.wp)+'</small>')).join('')}</div>`;
+    const W=[...db.wps,''];return W.map((w,i)=>{const os=L.filter(o=>w?o.wp===w:!db.wps.includes(o.wp));if(!os.length&&!w)return '';const id='det-ow'+i;const S=[...(db.subs[w]||[])];os.forEach(o=>{if(!S.includes(o.team))S.push(o.team)});
+      return `<details class="card" id="${id}" style="margin-bottom:10px" ${openDet.has(id)?'open':''}><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:10px"><b style="font-family:'Barlow Semi Condensed';font-size:19px">${w?esc(w):'Ingen verksamhet'}</b><span class="mut">${os.length} st</span></summary>${os.length?S.map(x=>{const a=os.filter(o=>o.team===x||(o.teams2||[]).includes(x));return a.length?`<div class="mut" style="font-weight:600;margin:12px 0 6px">${esc(x||'Utan underavdelning')} · ${a.length}</div><div class="list">${a.map(row).join('')}</div>`:''}).join(''):'<p class="mut">Inga '+(kindF==='fordon'?'fordon':'redskap')+'.</p>'}</details>`}).join('')})()}`}
+function nextId(k){const pre=k==='fordon'?'GP-':'UT-';let n=1;while(db.objs.some(o=>o.id===pre+String(n).padStart(2,'0')))n++;return pre+String(n).padStart(2,'0')}
+function vOEdit(){const isNew=cur().id==='new';const act=Object.keys(db.tpls).filter(t=>db.tpls[t].active);
+  if(!draft){const o=isNew?{id:nextId(kindF),kind:kindF,name:'',reg:'',type:kindF==='fordon'?(act.find(t=>t!=='Redskap och sågar'&&(me().admin||!lightT(t)))||act[0]):'Redskap och sågar',team:(db.subs[me().wp||db.wps[0]]||[])[0]||'',unit:kindF==='fordon'?'km':'h',meter:0,fuel:kindF==='fordon'?'diesel':'bensin',wp:me().wp||db.wps[0],resp:(db.users.find(u=>u.fa)||{}).id,mailOOS:false}:O(cur().id);draft=JSON.parse(JSON.stringify(o));if(isNew)draft.mailOOS=lightV(draft)}
+  const d=draft;const teams=[...new Set([...(db.subs[d.wp]||[]),d.team].filter(Boolean))];const tps=Object.keys(db.tpls).filter(t=>(wpOk(d.wp,t)||t===d.type)&&(me().admin||!lightT(t)||t===d.type&&!isNew));const fa=!me().admin;
+  return `${d.copyOf?`<div class="note" style="margin:0 0 12px">Kopia av ${esc(d.copyOf)}. Mall, inställningar, underhåll och vad som visas på fordonskortet följer med. Fyll i nytt nummer och regnummer.</div>`:''}${fa&&isNew&&!d.copyOf&&d.kind==='fordon'?'<p class="note" style="margin:0 0 12px">Som fordonsansvarig kan du lägga till lastbilar, arbetsmaskiner och redskap. Personbilar, lätta skåp- och lastbilar och minibussar läggs till av Admin.</p>':''}
+<div class="grid2"><div class="field" style="margin-top:0"><label for="oid">Nummer / namn</label><input id="oid" type="text" value="${esc(d.id)}" ${isNew?'':'disabled'}></div><div class="field" style="margin-top:0"><label for="oreg">Registreringsnummer</label><input id="oreg" type="text" value="${esc(d.reg)}" placeholder="Valfritt"></div></div>
+  <div class="field"><label for="oname">Benämning</label><input id="oname" type="text" value="${esc(d.name)}" placeholder="${d.kind==='fordon'?'T.ex. Flakbil med tipp':'T.ex. Motorsåg'}"></div>
+  <div class="field"><label for="okind">Typ</label><select id="okind"><option value="fordon" ${d.kind==='fordon'?'selected':''}>Fordon</option><option value="utrustning" ${d.kind==='utrustning'?'selected':''}>Redskap och utrustning</option></select></div>
+  <div class="field"><label for="omodel">Fabrikat och modell</label><input id="omodel" type="text" value="${esc(d.model||'')}" placeholder="${d.kind==='fordon'?'T.ex. Renault Zoe':'T.ex. Husqvarna 550 XP'}"><small class="mut">Visas som rubrik på fordonskortet.</small></div>
+  <div class="field"><label for="ofuel">Drivmedel</label><select id="ofuel">${FUELS.map(([k,t])=>`<option value="${k}" ${d.fuel===k?'selected':''}>${t}</option>`).join('')}</select><small class="mut">Styr vilka checklistpunkter som visas, t.ex. AdBlue för diesel och HVO och motorolja för förbränningsmotorer.</small></div>
+  ${d.kind==='fordon'?`<div class="field"><label for="obody">Skiss vid skadekontroll</label><select id="obody">${BODIES.map(([k,t])=>`<option value="${k}" ${bodyOf(d)===k?'selected':''}>${t}</option>`).join('')}</select></div>`:''}
+  <div class="field"><label for="otpl">Mall</label><select id="otpl"><option value="" ${!d.type?'selected':''}>Ingen mall, bara skadekontroll</option>${tps.map(t=>`<option ${d.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <div class="field"><label for="owp">Verksamhet</label><select id="owp">${db.wps.map(w=>`<option ${d.wp===w?'selected':''}>${esc(w)}</option>`).join('')}</select></div>
+  <div class="grid2"><div class="field"><label for="oteam">Underavdelning</label><select id="oteam">${teams.map(t=>`<option ${d.team===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <div class="field"><label for="ounit">Mäts i</label><select id="ounit"><option value="km" ${d.unit==='km'?'selected':''}>Kilometer</option><option value="h" ${d.unit==='h'?'selected':''}>Drifttimmar</option></select></div></div>
+  ${(S=>S.length?`<div class="field"><span class="lbl">Används även av</span><div class="seg" style="margin:0;flex-wrap:wrap">${S.map(x=>`<button class="chip ${(d.teams2||[]).includes(x)?'on':''}" data-a="oteam2" data-k="${esc(x)}">${esc(x)}</button>`).join('')}</div><small class="mut">För bilar som delas mellan avdelningar, t.ex. två skift. Samordnarna i alla valda avdelningar får mejl vid skador och fel.</small></div>`:'')((db.subs[d.wp]||[]).filter(x=>x!==d.team))}
+  <div class="field"><label for="ometer">${isNew?'Mätarställning nu':'Senaste avläsning'}</label><input id="ometer" type="number" inputmode="numeric" value="${d.meter}"></div>
+  <div class="field"><label for="oresp">Fordonsansvarig</label><select id="oresp"><option value="" ${d.resp?'':'selected'}>Ingen vald</option>${db.users.filter(u=>u.fa||u.admin).map(u=>`<option value="${u.id}" ${d.resp===u.id?'selected':''}>${esc(u.n)}</option>`).join('')}</select></div>
+  <label class="row card" style="margin:12px 0 0"><span>Visa nummer / namn i stället för regnummer<br><small class="mut">Utan regnummer visas alltid nummer / namn</small></span><input type="checkbox" class="sw" id="oshownr" ${d.showNr?'checked':''}></label>
+  <label class="row card" style="margin:12px 0"><span>Mejla Admin när den markeras ur drift${me().admin?'':'<br><small class="mut">Bara Admin kan ändra</small>'}</span><input type="checkbox" class="sw" id="omail" ${d.mailOOS?'checked':''} ${me().admin?'':'disabled'}></label>
+  <button class="btn pri wide" data-a="osave">${isNew?'Lägg till':'Spara'}</button>
+  ${isNew?'<p class="note">Underhållet från mallen läggs till automatiskt. Alla fordonsansvariga får det nya fordonet ikryssat.</p>':`${me().admin||!lightV(d)?`<button class="btn wide" data-a="ocopy" style="margin-top:8px">${ic('plus','width:18px;height:18px;vertical-align:-4px')} Kopiera till ${d.kind==='fordon'?'nytt fordon':'nytt redskap'}</button>`:''}${me().admin?`<button class="btn wide" data-a="odel" style="margin-top:8px;color:var(--fel)">Ta bort ${d.kind==='fordon'?'fordonet':'redskapet'}</button>`:''}`}`}
+function renWp(i,n){const old=db.wps[i];if(!n||n===old)return;if(db.wps.includes(n)){toast('Det namnet finns redan.');return false}
+  db.wps[i]=n;if(adminWp===old)adminWp=n;if(bs.w===old)bs.w=n;db.subs[n]=db.subs[old]||[];delete db.subs[old];db.users.forEach(u=>{if(u.wp===old)u.wp=n});db.objs.forEach(o=>{if(o.wp===old)o.wp=n});if(db.wpTpls[old]){db.wpTpls[n]=db.wpTpls[old];delete db.wpTpls[old]}save();render();toast(old+' heter nu '+n+'.')}
+function vWps(){return `<p class="mut" style="margin:0 0 12px">En verksamhet kan delas upp i underavdelningar, mindre grupper som personal kan tillhöra. Håll fingret på en verksamhet för att byta namn.</p>
+  <div class="list">${db.wps.map((w,i)=>`<button class="veh" data-a="wpedit" data-id="${i}" data-lp="renask" data-k="wp" data-i="${i}"><span class="kk" style="width:40px;height:40px;border-radius:10px">${ic('org','width:22px;height:22px')}</span><span><b>${esc(w)}</b><small>${(n=>n+(n===1?' person':' personer'))(db.users.filter(u=>u.wp===w).length)} · ${db.subs[w].length} underavdelningar · ${db.objs.filter(o=>o.wp===w).length} objekt</small></span><span class="mut">›</span></button>`).join('')}</div>
+  <h3 class="sec">Ny verksamhet</h3><div class="row" style="gap:8px"><input id="nwp" type="text" placeholder="T.ex. Fritid & idrott"><button class="btn" data-a="addwp">Lägg till</button></div>`}
+let bulk={t:'',s:'',k:'fordon'};
+let bs={w:'',s:'',k:'fordon',v:{}};
+const bsObjs=()=>db.objs.filter(o=>o.wp===bs.w&&(!bs.s||o.team===bs.s)&&(bs.k==='alla'||o.kind===bs.k));
+const bulkObjs=w=>db.objs.filter(o=>o.wp===w&&(!bulk.s||o.team===bulk.s)&&(bulk.k==='alla'||o.kind===bulk.k));
+function vWp(){const w=db.wps[cur().id];if(w==null)return '';const L=db.users.filter(u=>!u.admin);const S=db.subs[w];
+  return `<div class="autosave">${ic('info','width:16px;height:16px;flex:none')}Ändringar på den här sidan sparas direkt.</div><div class="field" style="margin-top:0"><label for="wpn">Namn på verksamheten</label><div class="row" style="gap:8px"><input id="wpn" type="text" value="${esc(w)}"><button class="btn sm" data-a="wpren">Byt namn</button></div></div><h3 class="sec" style="margin-top:0">Underavdelningar <small class="mut">${S.length}</small></h3>
+  <div class="card rows">${S.map((x,i)=>`<div class="row"><button class="mrow" data-a="renask" data-lp="renask" data-k="sub" data-i="${i}"><b>${esc(x)}</b><br><small class="mut">${(n=>n+(n===1?' person':' personer'))(db.users.filter(u=>u.wp===w&&u.sub===x).length)}</small></button><button class="ib" style="color:var(--fel)" data-a="delsub" data-i="${i}" aria-label="Ta bort">${ic('x','width:18px;height:18px')}</button></div>`).join('')||'<p class="mut" style="margin:0">Inga underavdelningar ännu.</p>'}
+  <p class="note" style="margin:4px 0 0">Tryck på en underavdelning för att byta namn.</p><div class="row" style="gap:8px"><input id="nsubw" type="text" placeholder="Ny underavdelning"><button class="btn sm" data-a="addsubw">Lägg till</button></div></div>
+  <h3 class="sec">Ansvariga</h3><p class="mut" style="margin:-4px 0 10px">Tryck på en rad för att sätta fordonsansvarig eller samordnare för hela verksamheten eller en underavdelning.</p>
+  <div class="list">${['',...S].map((x,i)=>{const os=scopeObjs(w,x);const fa=[...new Set(os.map(o=>o.resp))].map(id=>U(id)).filter(Boolean);const sa=samoOf(w,x);
+    return `<button class="veh" data-a="respedit" data-i="${i-1}"><span class="kk" style="width:40px;height:40px;border-radius:10px">${ic(x?'users':'org','width:22px;height:22px')}</span><span><b>${x?esc(x):'Hela verksamheten'}</b><small>Fordonsansvarig: ${fa.length?fa.map(u=>esc(u.n)).join(', '):'ingen'}<br>Samordnare: ${sa.length?sa.map(u=>esc(u.n)).join(', '):x?'samma som hela verksamheten':'ingen'} · ${os.length} objekt</small></span><span class="mut">›</span></button>`}).join('')}</div>
+  <h3 class="sec">Mallar för verksamheten</h3><p class="mut" style="margin:-4px 0 10px">Användarna här får bara kontroller från ikryssade mallar. Är ingen ikryssad gör de bara skadekontroll och felanmälan.</p>
+  <div class="card rows">${Object.keys(db.tpls).filter(t=>db.tpls[t].active).map(t=>{const n=db.objs.filter(o=>o.wp===w&&o.type===t).length;return `<label class="row"><span><b style="font-weight:600">${esc(t)}</b><br><small class="mut">${n} ${n===1?'objekt':'objekt'} i verksamheten</small></span><input type="checkbox" class="sw" data-wpt="${esc(t)}" ${wpOk(w,t)?'checked':''}></label>`}).join('')}</div>
+  <h3 class="sec">Sätt mall på flera fordon</h3><p class="mut" style="margin:-4px 0 10px">Byt checklista på en hel vagnpark i ett steg. Du kan fortfarande ändra mall på ett enskilt fordon efteråt.</p>
+  <div class="card"><div class="field" style="margin-top:0"><label for="bwT">Mall</label><select id="bwT"><option value="">Ingen mall, bara skadekontroll</option>${Object.keys(db.tpls).filter(t=>db.tpls[t].active).map(t=>`<option ${bulk.t===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <div class="grid2"><div class="field" style="margin:0"><label for="bwS">Gäller</label><select id="bwS"><option value="">Hela ${esc(w)}</option>${S.map(x=>`<option ${bulk.s===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+  <div class="field" style="margin:0"><label for="bwK">Typ</label><select id="bwK">${[['fordon','Fordon'],['utrustning','Redskap'],['alla','Alla']].map(([k,t])=>`<option value="${k}" ${bulk.k===k?'selected':''}>${t}</option>`).join('')}</select></div></div>
+  <button class="btn pri wide" data-a="bulktpl" style="margin-top:12px">Använd mallen</button></div>
+  <h3 class="sec">Personal</h3><p class="mut" style="margin:-4px 0 10px">Kryssa i den personal som hör till ${esc(w)}. En person hör till en verksamhet i taget och flyttas hit från sin tidigare.</p>
+  ${(()=>{const row=u=>`<label class="row"><span><b style="font-weight:600">${esc(u.n)}</b><br><small class="mut">${ROLEN(u)} · ${u.wp?esc(u.wp)+(u.sub&&u.wp===w?' / '+esc(u.sub):''):'ingen verksamhet'}</small></span><input type="checkbox" class="sw" data-wpu="${u.id}" ${u.wp===w?'checked':''}></label>`;const inn=L.filter(u=>u.wp===w),out=L.filter(u=>u.wp!==w);
+  return `<div class="card rows">${inn.map(row).join('')||'<p class="mut" style="margin:0">Ingen personal ännu.</p>'}</div>${out.length?`<details class="card" id="det-o" style="margin-top:10px" ${openDet.has('det-o')?'open':''}><summary style="cursor:pointer;font-weight:600">Personal i andra verksamheter (${out.length})</summary><p class="note">Kryssa i för att flytta personen hit.</p><div class="rows">${out.map(row).join('')}</div></details>`:''}`})()}
+  <button class="btn wide" data-a="wpdel" style="margin-top:16px;color:var(--fel)">Ta bort verksamheten</button>`}
+function vUEdit(){const adm=me().admin;const isNew=cur().id==='new';
+  if(!draft){const u=isNew?{n:'',mail:'',phone:'',sub:'',wp:me().wp||db.wps[0],admin:false,fa:false,drv:true,serv:false,showAll:false,objs:[]}:db.users.find(x=>x.id===cur().id);draft=JSON.parse(JSON.stringify(u))}
+  const d=draft;const cb=(id,lbl,sub,on,dis)=>`<label class="row"><span>${lbl}${sub?`<br><small class="mut">${sub}</small>`:''}</span><input type="checkbox" class="sw" id="${id}" ${on?'checked':''} ${dis?'disabled':''}></label>`;
+  const grp=k=>db.objs.filter(o=>o.kind===k&&o.wp===d.wp).sort(byL).map(o=>`<label class="row"><span><b style="font-weight:600">${esc(lbl(o))}</b> ${esc(nm(o))}</span><input type="checkbox" class="sw" data-uobj="${o.id}" ${d.objs.includes(o.id)?'checked':''}></label>`).join('');
+  return `<div class="field" style="margin-top:0"><label for="un">Namn</label><input id="un" type="text" value="${esc(d.n)}"></div>
+  <div class="field"><label for="um">E-post</label><input id="um" type="email" value="${esc(d.mail)}" placeholder="namn@exempel.se"></div>
+  <div class="field"><label for="up">Mobil</label><input id="up" type="text" inputmode="tel" value="${esc(d.phone||'')}"></div>
+  ${adm?`<div class="field"><label for="uw">Verksamhet</label><select id="uw"><option value="" ${!d.wp?'selected':''}>Ingen verksamhet</option>${db.wps.map(w=>`<option ${d.wp===w?'selected':''}>${esc(w)}</option>`).join('')}</select></div>`:`<div class="field"><span class="lbl">Verksamhet</span><div class="card" style="padding:11px 12px">${esc(me().wp)}</div><small class="mut">Personal du lägger till hamnar alltid i din verksamhet.</small></div>`}
+  ${d.wp?`<div class="field"><label for="us">Underavdelning</label><select id="us"><option value="" ${!d.sub?'selected':''}>Ingen underavdelning</option>${(db.subs[d.wp]||[]).map(x=>`<option ${d.sub===x?'selected':''}>${esc(x)}</option>`).join('')}<option value="__new" ${d.sub==='__new'?'selected':''}>+ Ny underavdelning…</option></select>
+  ${d.sub==='__new'?`<div class="row" style="gap:8px"><input id="nsub" type="text" placeholder="Namn på underavdelningen"><button class="btn sm" data-a="addsub">Skapa</button></div>`:''}</div>`:''}
+  <h3 class="sec">Behörighet</h3><div class="card rows">
+  ${adm?cb('uadmin','Admin','Ser och ändrar allt',d.admin,cur().id===meId):''}
+  ${adm?cb('ufa','Fordonsansvarig','Anpassar checklistor, hanterar fel och underhåll, lägger till användare',d.fa):''}
+  ${cb('udrv','Förare','Fyller i kontroller och skadeanmälningar och läser historiken. Får inga meddelanden. Standard för nya användare',d.drv)}
+  ${cb('usamo','Samordnare','Får mejl vid skador och fel på personbilar, lätta lastbilar och bussar i verksamheten',d.samo)}
+  ${cb('ubil','Bilansvarig','Ansvarar för en egen bil och får mejl vid skador och fel på den',d.bil)}
+  ${d.bil?`<div class="row" style="display:block"><label for="ucar" class="lbl" style="display:block;margin-bottom:6px">Bilansvarig för</label><select id="ucar"><option value="">Välj bil</option>${db.objs.filter(o=>o.kind==='fordon'&&o.wp===d.wp).sort(byL).map(o=>`<option value="${o.id}" ${d.car===o.id?'selected':''}>${esc(lbl(o))} ${esc(nm(o))}${(x=>x&&x.id!==d.id?' ('+esc(x.n)+')':'')(carOf(o))}</option>`).join('')}</select></div>`:''}
+  ${cb('userv','Servicegrupp','Skadekontroll på alla fordon och redskap',d.serv)}
+  ${cb('uall','Visa alla fordon och redskap','Egna visas först, övriga under en avgränsare',d.showAll)}</div>
+  <h3 class="sec">Kopplade fordon <small class="mut">${db.objs.filter(o=>o.wp===d.wp&&d.objs.includes(o.id)).length} valda i ${esc(d.wp||'ingen verksamhet')}</small></h3>
+  <p class="note" style="margin:-4px 0 10px">Personen ser de här och har dem i Att göra. En fordonsansvarig får alla ikryssade automatiskt, bocka ur de som inte ska ingå.</p>
+  <details class="card" id="det-f" ${openDet.has('det-f')?'open':''}><summary style="cursor:pointer;font-weight:600">Fordon (${db.objs.filter(o=>o.kind==='fordon'&&o.wp===d.wp&&d.objs.includes(o.id)).length})</summary><div class="rows"><div class="row"><span class="mut">Alla fordon</span><button class="btn sm" data-a="uall" data-k="fordon">Markera/avmarkera alla</button></div>${grp('fordon')}</div></details>
+  <details class="card" id="det-u" style="margin-top:10px" ${openDet.has('det-u')?'open':''}><summary style="cursor:pointer;font-weight:600">Utrustning (${db.objs.filter(o=>o.kind==='utrustning'&&o.wp===d.wp&&d.objs.includes(o.id)).length})</summary><div class="rows"><div class="row"><span class="mut">All utrustning</span><button class="btn sm" data-a="uall" data-k="utrustning">Markera/avmarkera alla</button></div>${grp('utrustning')}</div></details>
+  <button class="btn pri wide" data-a="usave" style="margin-top:16px">${isNew?'Lägg till':'Spara'}</button>
+  ${!isNew&&cur().id!==meId?`<button class="btn wide" data-a="udel" style="margin-top:8px;color:var(--fel)">Ta bort person</button>`:''}`}
+function vTpls(){return `<p class="mut" style="margin:0 0 12px">Håll fingret på en mall för att aktivera eller inaktivera den. Bara aktiva mallar (ljusa) kan väljas för fordon och ger kontroller i appen.</p>
+  <button class="btn pri wide" data-a="tnew" style="margin-bottom:12px">${ic('plus','width:18px;height:18px;vertical-align:-4px')} Skapa ny mall</button>
+  <div class="list">${Object.keys(db.tpls).map(t=>{const T=db.tpls[t];return `<button class="veh tpl-row ${T.active?'act':'off'}" data-a="tpl" data-id="${esc(t)}"><span class="kk" style="width:40px;height:40px;border-radius:10px">${ic(t==='Redskap och sågar'?'tool':'truck','width:22px;height:22px')}</span><span><b>${esc(t)}</b><small>${T.items.length} punkter · ${db.objs.filter(o=>o.type===t).length} objekt${T.active?' · '+(db.wps.filter(w=>wpOk(w,t)).map(esc).join(', ')||'ingen verksamhet'):''}</small></span>${T.active?'<span class="pill p-ok">Aktiv</span>':'<span class="pill" style="background:var(--panel);color:var(--mut)">Inaktiv</span>'}</button>`}).join('')}</div>
+  <h3 class="sec">Gemensam för alla</h3><button class="veh" style="background:var(--green2);border-color:var(--green)" data-a="tpldmg"><span class="kk" style="width:40px;height:40px;border-radius:10px">${ic('dmg','width:22px;height:22px')}</span><span><b>Skadekontroll</b><small>${db.dmg.items.length} punkter · ${db.dmg.locs.length} platser · alla fordon och redskap</small></span><span class="mut">›</span></button>`}
+function vTpl(){const t=cur().id,T=tplOf(t);if(!T)return '';const isD=t==='__dmg';if(!draft)draft=isD?{t:'',a:'Ingen ny skada|Ny skada',k:'S'}:{t:'',a:'OK|FEL',k:'V'};
+  return `<div class="autosave">${ic('info','width:16px;height:16px;flex:none')}Ändringar på den här sidan sparas direkt.</div>${T.active?'':`<div class="banner" style="background:var(--panel);color:var(--ink)"><div>Mallen är inte aktiv<br><span class="mut">Den kan inte väljas för fordon och ger inga kontroller.</span></div><button class="btn sm pri" data-a="tact" data-id="${esc(t)}">Aktivera</button></div>`}<p class="mut" style="margin:0 0 4px">Svep åt vänster på en punkt för att ta bort den. Tryck på pilarna för att flytta den.</p>
+  ${isD?'<p class="mut" style="margin:0 0 4px">Gäller alla fordon och redskap i alla verksamheter. Det är den enda checklistan servicegruppen ser.</p>':''}${(isD?['S']:['V','M','Å']).map(k=>{const x=T.items.filter(i=>i.k===k);return `<h3 class="sec">${isD?'Punkter':KN[k]} <small class="mut">${x.length}</small></h3>${x.length?`<div class="tlist">${x.map(i=>`<div class="swr"><button class="swdel" data-a="tdel" data-i="${esc(i.id)}">Ta bort</button><div class="swc" data-sw="${esc(i.id)}"><span><b style="font-weight:600">${esc(i.t)}</b>${i.nw?' <span class="tag">Ny</span>':''}${i.drv?` <span class="tag">${DRVS[i.drv]}</span>`:''}<br><small class="mut">${esc(i.a.join(' / ').replace('VAL','Värde (km eller h)'))}</small></span><button class="ib" style="color:var(--mut)" data-a="tmove" data-i="${esc(i.id)}" aria-label="Flytta">${ic('sort','width:20px;height:20px')}</button></div></div>`).join('')}</div>`:'<p class="mut" style="margin:0">Inga punkter.</p>'}`}).join('')}
+  <h3 class="sec">Ny punkt i mallen</h3><div class="card"><div class="field" style="margin-top:0"><label for="nt">Punkt</label><input id="nt" type="text" value="${esc(draft.t)}"></div>
+  <div class="field"><label for="na">Svarsalternativ (första = OK)</label><select id="na">${(isD?['Ingen ny skada|Ny skada','OK|FEL','Ja|Nej']:['OK|FEL','Finns|Saknas','OK|Fyllt på|FEL','Ja|Nej','OK|Slitet eller skadat','VAL']).map(x=>`<option value="${x}" ${draft.a===x?'selected':''}>${x==='VAL'?'Värde (mätarställning/timmar)':x.replaceAll('|',' / ')}</option>`).join('')}</select></div>
+  ${isD?'':`<div class="seg">${['V','M','Å'].map(k=>`<button class="chip ${draft.k===k?'on':''}" data-a="nk" data-k="${k}">${KN[k]}</button>`).join('')}</div>`}
+  ${isD?'':`<div class="field"><label for="ndrv">Gäller för</label><select id="ndrv">${Object.entries(DRV).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div>`}<button class="btn pri wide" data-a="addtpl">Lägg till i mallen</button><p class="note">Gäller alla ${isD?db.objs.length:db.objs.filter(o=>o.type===t).length} objekt${isD?'':' som använder mallen'}.</p></div>
+  ${isD?`<h3 class="sec">Var sitter skadan? <small class="mut">${T.locs.length} val</small></h3><div class="card"><div class="locs">${T.locs.map((l,j)=>`<span class="chip" style="display:inline-flex;gap:6px;align-items:center">${esc(l)}<button class="ib" style="width:22px;height:22px;color:var(--fel)" data-a="locdel" data-i="${j}" aria-label="Ta bort">${ic('x','width:14px;height:14px')}</button></span>`).join('')}</div><div class="row" style="gap:8px;margin-top:10px"><input id="nloc" type="text" placeholder="T.ex. underrede"><button class="btn sm" data-a="locadd">Lägg till</button></div></div>`:`<h3 class="sec">Underhåll i mallen</h3><p class="mut" style="margin:-4px 0 10px">Tryck på ett underhåll för att ändra intervallet. Det här är standardvärden för de ${db.objs.filter(o=>o.type===t).length} fordon som använder mallen. Fordon där du har ställt ett eget intervall behåller det.</p>${T.maint.length?`<div class="list">${T.maint.map((m,j)=>`<button class="veh" data-a="tmedit" data-i="${j}"><span class="kk">${ic('wrench','width:16px;height:16px')}</span><span><b>${esc(m.n)}</b><small>${intTxt({...m,md:m.md||''})} · påminnelse till ${m.to==='anv'?'användare':'fordonsansvarig'}</small></span><span class="mut">›</span></button>`).join('')}</div><button class="btn wide" style="margin-top:10px" data-a="tmedit" data-i="-1">${ic('plus','width:18px;height:18px;vertical-align:-4px')} Lägg till underhåll i mallen</button>`:'<p class="mut" style="margin:0">Inget underhåll i mallen. Underhåll läggs till per fordon.</p>'}`}`}
+function moveModal(id){const T=tplOf(cur().id);const i=T.items.find(x=>x.id===id);if(!i)return null;const same=T.items.filter(x=>x.k===i.k);const pos=same.indexOf(i);
+  return `<h2>Ändra punkt</h2><p class="mut">${esc(i.t)}</p>${cur().id==='__dmg'?'':`<div class="field"><span class="lbl">Sektion</span><div class="seg" style="margin:0">${['V','M','Å'].map(k=>`<button class="chip ${i.k===k?'on':''}" data-a="tsec" data-i="${esc(id)}" data-k="${k}">${KN[k]}</button>`).join('')}</div></div>`}
+  <div class="field"><span class="lbl">Ordning i ${KN[i.k].toLowerCase()}en: ${pos+1} av ${same.length}</span><div class="grid2"><button class="btn" data-a="tup" data-i="${esc(id)}" ${pos===0?'disabled':''}>↑ Upp</button><button class="btn" data-a="tdown" data-i="${esc(id)}" ${pos===same.length-1?'disabled':''}>↓ Ned</button></div></div>
+  ${cur().id==='__dmg'?'':`<div class="field"><span class="lbl">Gäller för</span><div class="seg" style="margin:0">${Object.entries({'':'Alla',el:'Bara el',forb:'Bara förbränning'}).map(([k,t])=>`<button class="chip ${(i.drv||'')===k?'on':''}" data-a="tdrv" data-i="${esc(id)}" data-k="${k}">${t}</button>`).join('')}</div><small class="mut">${DRV[i.drv||'']}</small></div>`}
+  <div class="acts"><button class="btn pri" data-a="mclose">Klar</button></div>`}
+function vNotes(){const L=[...db.notes].reverse();return `<p class="mut" style="margin:0 0 8px">Det finns ingen e-postserver ännu. Här syns vad som skulle ha skickats.</p>${L.map(n=>`<div class="log"><time>${fd(n.d)}</time><div><span class="mailtag">${n.t==='mail'?'Mejl':'Påminnelse 08.00'}</span><div style="margin-top:4px">${esc(n.txt)}</div><div class="mut">Till: ${esc(n.to)}</div></div></div>`).join('')||'<div class="empty">Inga utskick.</div>'}`}
+function vAbout(){return `<div class="card"><h2 style="font-size:24px;margin-bottom:8px">En dummy att tycka till om</h2>
+  <p>Prototypen visar flödet för Driften Gata &amp; parker: 25 fordon och 7 redskap, mallar per fordonstyp, vecko-, månads- och årskontroll, felanmälan, skadekontroll, underhåll med påminnelser och ur drift.</p>
+  <p><b>Påhittat:</b> alla personer, fordon och fel. Inga riktiga personuppgifter.</p>
+  <p><b>Bara lokalt:</b> allt sparas i den här webbläsaren. Någon annan ser inte det du gör.</p>
+  <p><b>Simulerat:</b> mejl och påminnelser visas under Notiser och mejl i stället för att skickas. Personbytet uppe till höger ersätter inloggning, som i den riktiga versionen sker med AD.</p>
+  <p class="mut">Skärmar och punkter bygger på planen och fliken Checklistor.</p></div>`}
+
+/* ---------- ram ---------- */
+function render(){
+  const c=cur();const v=c.v;const app=document.getElementById('app');
+  const titles={oedit:()=>c.id==='new'?'Nytt objekt':lbl(O(c.id)),wpedit:()=>db.wps[c.id],veh:()=>' ',run:()=>KN[c.k],tpl:()=>c.id==='__dmg'?'Skadekontroll':c.id,medit:()=>c.id==='new'?'Nytt underhåll':'Underhåll'};
+  const title=titles[v]?titles[v]():TITLES[v];
+  const body={objs:vObjs,oedit:vOEdit,wps:vWps,wpedit:vWp,uedit:vUEdit,list:vList,veh:vVeh,run:vRun,report:vReport,log:vLog,meter:vMeter,vmaint:vVMaint,medit:vMEdit,settings:vSettings,todo:vTodo,fel:vFel,maint:vMaint,mer:vMer,users:vUsers,tpls:vTpls,tpl:vTpl,notes:vNotes,about:vAbout}[v]();
+  const tabsDef=servOnly()?[['fordon','truck','Fordon'],['fel','dmg','Skador'],['mer','more','Mer']]:[['fordon','truck','Fordon'],['todo','todo','Att göra'],['fel','alert','Fel'],...(canManage()?[['maint','wrench','Underhåll']]:[]),['mer','more','Mer']];
+  const nTodo=servOnly()?0:todo().filter(x=>x.st==='late').length;const nM=canManage()?maintVis().filter(m=>mNext(m).st==='late').length:0;const nFel=db.fel.filter(f=>f.status==='Öppen'&&f.kind==='fel'&&access(O(f.obj))==='full').length;
+  app.innerHTML=`<header class="top">${stack.length>1?`<button class="ib" data-a="back" aria-label="Tillbaka">${ic('back')}</button>`:''}${v==='veh'?`<h1 class="hplate"><span class="plate${isReg(O(c.id))?'':' nr'}">${esc(lbl(O(c.id)))}</span></h1>`:`<h1>${esc(title)}</h1>`}<button class="rolebtn" data-a="role">${esc(me().n.split(' ')[0])} ▾</button></header>
+  ${me().admin&&['list','todo','fel','maint'].includes(v)?`<div style="background:var(--green2);padding:8px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)"><label for="awp" style="font-weight:600;font-size:14px;white-space:nowrap;flex:none">Verksamhet</label><select id="awp" style="padding:7px 10px;font-weight:600;flex:1">${['',...db.wps].map(w=>`<option value="${esc(w)}" ${adminWp===w?'selected':''}>${w?esc(w):'Alla verksamheter'}</option>`).join('')}</select></div>`:''}
+  <main>${body}</main>${v==='run'?runFooter():`<nav class="tabs">${tabsDef.map(([k,i,t])=>`<button class="${tab===k?'on':''}" data-a="tab" data-k="${k}">${ic(i)}${t}${k==='todo'&&nTodo?`<span class="badge">${nTodo}</span>`:''}${k==='fel'&&nFel&&!servOnly()?`<span class="badge">${nFel}</span>`:''}${k==='maint'&&nM?`<span class="badge">${nM}</span>`:''}</button>`).join('')}</nav>`}`;
+  if(modal){const m=document.createElement('div');m.className='scrim';m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${modal}</div>`;app.appendChild(m)}
+}
+let fsT=null;function flashSaved(){let el=document.getElementById('saved');if(!el){el=document.createElement('div');el.id='saved';el.className='savedchip';document.body.appendChild(el)}el.innerHTML='✓ Sparat';el.classList.add('on');clearTimeout(fsT);fsT=setTimeout(()=>el.classList.remove('on'),1400)}
+const closeModal=()=>{modal=null;render()};
+
+/* ---------- skadekontroll med skiss ---------- */
+const DREG=[['höger sida',70,6,270,80],['ovanifrån',70,102,270,178],['vänster sida',70,200,270,274],['fram',4,102,62,178],['bak',278,102,336,178]];
+const dReg=p=>(DREG.find(([n,a,b,c,d])=>p.x>=a&&p.x<=c&&p.y>=b&&p.y<=d)||[null])[0];
+const dmgFor=o=>db.dmg.items.filter(i=>!i.kind||i.kind===o.kind);
+const catShort=t=>(x=>x.charAt(0).toUpperCase()+x.slice(1))(t.replace(/^ny skada på /i,''));
+const BODIES=[['bil','Personbil'],['skap','Liten skåpbil'],['skapS','Stor skåpbil'],['flak','Flakbil'],['','Ingen skiss']];
+const bodyOf=o=>{if(o.kind!=='fordon')return '';if(o.body!=null)return o.body;const t=(o.type+' '+o.name).toLowerCase();return /flak|lastbil|tipp/.test(t)?'flak':/minibuss/.test(t)?'skapS':/skåp/.test(t)?(/verktyg|stor/.test(t)?'skapS':'skap'):/personbil/.test(t)?'bil':''};
+function carSVG(marks,pick,sel,body){body=body||'bil';
+  const K='stroke="#28322c" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"',P='fill="#ffffff"',GL='fill="#cfe6f0"',TY='fill="#2b2f2d"',HL='fill="#fff3b0"',TL='fill="#e5484d"',SH='fill="#eef1ee"';
+  const wheel=(cx,cy,r=12)=>`<circle cx="${cx}" cy="${cy}" r="${r}" ${TY}/><circle cx="${cx}" cy="${cy}" r="${r*.5}" fill="#c9cfcb" stroke="#28322c" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="1.6" fill="#28322c"/>`;
+  const arch=(cx,r=15)=>`A${r},${r} 0 0 0 ${cx-r},58`;
+  // sidovyer: 200 x 70, fram åt vänster
+  const SIDE={
+    bil:()=>`<path ${K} ${P} d="M5,50 Q4,42 12,40 L44,35 Q52,33 60,26 L74,14 Q78,11 85,11 L138,11 Q147,11 154,17 L172,32 Q192,35 195,42 L196,53 Q196,58 191,58 L176,58 ${arch(161)} L62,58 ${arch(47)} L10,58 Q5,58 5,50 Z"/>
+      <path ${K} ${GL} d="M64,30 L77,17 Q79,15 83,15 L104,15 L104,32 L60,33 Z M108,15 L137,15 Q144,15 149,20 L161,32 L108,32 Z"/>
+      <path ${K} fill="none" d="M106,33 L106,56 M60,33 L60,52 Q60,56 64,56 M150,33 Q152,46 150,56 M8,49 L30,49 M176,48 L195,48"/>
+      <path ${K} ${HL} d="M6,42 L20,40 L19,46 L6,47 Z"/><path ${K} ${TL} d="M189,37 L195,40 L195,46 L189,45 Z"/>
+      <path ${K} ${P} d="M60,30 L66,25 L70,30 Z"/><rect x="88" y="37" width="10" height="2.5" rx="1" fill="#28322c"/><rect x="130" y="37" width="10" height="2.5" rx="1" fill="#28322c"/>${wheel(47,58)}${wheel(161,58)}`,
+    skap:()=>`<path ${K} ${P} d="M5,50 Q4,43 12,41 L38,37 Q46,35 52,27 L64,13 Q68,9 75,9 L188,9 Q196,9 196,17 L196,53 Q196,58 191,58 L176,58 ${arch(161)} L62,58 ${arch(47)} L10,58 Q5,58 5,50 Z"/>
+      <path ${K} ${GL} d="M55,30 L67,15 Q69,13 73,13 L100,13 L100,32 L50,33 Z"/>
+      <path ${K} fill="none" d="M102,33 L102,56 M52,33 L52,52 Q52,56 56,56 M140,12 L140,56 M190,12 L190,56 M8,49 L28,49 M102,24 L196,24"/>
+      <path ${K} ${HL} d="M6,43 L19,41 L18,47 L6,48 Z"/><path ${K} ${TL} d="M192,30 L196,30 L196,44 L192,44 Z"/>
+      <path ${K} ${P} d="M51,31 L57,26 L61,31 Z"/><rect x="84" y="37" width="10" height="2.5" rx="1" fill="#28322c"/><rect x="128" y="37" width="8" height="2.5" rx="1" fill="#28322c"/>${wheel(47,58)}${wheel(161,58)}`,
+    skapS:()=>`<path ${K} ${P} d="M5,52 Q4,46 10,44 L22,41 Q28,39 31,32 L41,7 Q43,2 49,2 L190,2 Q196,2 196,8 L196,53 Q196,58 191,58 L178,58 ${arch(164)} L56,58 ${arch(41)} L10,58 Q5,58 5,52 Z"/>
+      <path ${K} ${GL} d="M34,33 L43,10 Q44,7 48,7 L76,7 L76,33 Z"/>
+      <path ${K} fill="none" d="M78,8 L78,56 M120,6 L120,56 M188,6 L188,56 M8,51 L24,51 M120,30 L188,30"/>
+      <path ${K} ${HL} d="M6,45 L17,43 L16,49 L6,50 Z"/><path ${K} ${TL} d="M192,36 L196,36 L196,50 L192,50 Z"/>
+      <path ${K} ${P} d="M31,30 L36,23 L40,30 Z"/><rect x="60" y="40" width="10" height="2.5" rx="1" fill="#28322c"/>${wheel(41,58)}${wheel(164,58)}`,
+    flak:()=>`<path ${K} ${P} d="M5,52 Q4,44 10,42 L20,40 Q25,38 27,32 L35,8 Q37,4 42,4 L68,4 Q72,4 72,8 L72,58 L56,58 ${arch(41)} L10,58 Q5,58 5,52 Z"/>
+      <path ${K} ${GL} d="M30,33 L37,11 Q38,8 42,8 L66,8 L66,33 Z"/>
+      <path ${K} ${SH} d="M72,48 L196,48 L196,56 L178,56 ${arch(162).replace(',58',',56')} L72,56 Z"/>
+      <path ${K} ${P} d="M76,28 L196,28 L196,48 L76,48 Z"/><path ${K} fill="none" d="M76,38 L196,38 M116,28 L116,48 M156,28 L156,48 M8,50 L22,50"/>
+      <path ${K} ${HL} d="M6,44 L16,42 L16,48 L6,49 Z"/><path ${K} ${TL} d="M192,49 L196,49 L196,54 L192,54 Z"/>
+      <path ${K} ${P} d="M27,30 L32,23 L36,30 Z"/><rect x="54" y="38" width="9" height="2.5" rx="1" fill="#28322c"/>${wheel(41,58)}${wheel(162,58)}`};
+  // ovanifrån: 200 x 72, fram åt vänster
+  const TOP={
+    bil:()=>`<path ${K} ${P} d="M18,5 Q3,7 3,36 Q3,65 18,67 L178,67 Q197,65 197,36 Q197,7 178,5 Z"/><path ${K} ${GL} d="M58,10 L76,14 L76,58 L58,62 Z M152,14 L168,10 L168,62 L152,58 Z"/><rect x="76" y="14" width="76" height="44" rx="6" ${K} ${SH}/><path ${K} fill="none" d="M12,20 Q22,36 12,52 M30,12 L54,10 M30,60 L54,62"/>
+      <path ${K} ${HL} d="M4,14 L12,11 L12,19 L4,20 Z M4,52 L12,53 L12,61 L4,58 Z"/><path ${K} ${TL} d="M192,12 L196,18 L196,22 L190,20 Z M192,60 L196,54 L196,50 L190,52 Z"/><ellipse cx="66" cy="3" rx="6" ry="3" ${K} ${P}/><ellipse cx="66" cy="69" rx="6" ry="3" ${K} ${P}/>`,
+    skap:()=>`<path ${K} ${P} d="M16,5 Q3,7 3,36 Q3,65 16,67 L192,67 Q197,67 197,62 L197,10 Q197,5 192,5 Z"/><path ${K} ${GL} d="M46,10 L64,14 L64,58 L46,62 Z"/><rect x="64" y="12" width="128" height="48" rx="4" ${K} ${SH}/><path ${K} fill="none" d="M10,22 Q20,36 10,50 M100,12 L100,60 M140,12 L140,60"/>
+      <path ${K} ${HL} d="M4,14 L12,11 L12,19 L4,20 Z M4,52 L12,53 L12,61 L4,58 Z"/><path ${K} ${TL} d="M195,8 L197,8 L197,18 L195,18 Z M195,54 L197,54 L197,64 L195,64 Z"/><ellipse cx="54" cy="3" rx="6" ry="3" ${K} ${P}/><ellipse cx="54" cy="69" rx="6" ry="3" ${K} ${P}/>`,
+    skapS:()=>`<path ${K} ${P} d="M12,4 Q2,6 2,36 Q2,66 12,68 L193,68 Q198,68 198,63 L198,9 Q198,4 193,4 Z"/><path ${K} ${GL} d="M26,9 L42,12 L42,60 L26,63 Z"/><rect x="42" y="9" width="152" height="54" rx="3" ${K} ${SH}/><path ${K} fill="none" d="M8,24 Q14,36 8,48 M80,9 L80,63 M118,9 L118,63 M156,9 L156,63"/>
+      <path ${K} ${HL} d="M3,12 L9,9 L9,18 L3,19 Z M3,53 L9,54 L9,63 L3,60 Z"/><path ${K} ${TL} d="M196,8 L198,8 L198,20 L196,20 Z M196,52 L198,52 L198,64 L196,64 Z"/><ellipse cx="34" cy="2" rx="6" ry="3" ${K} ${P}/><ellipse cx="34" cy="70" rx="6" ry="3" ${K} ${P}/>`,
+    flak:()=>`<path ${K} ${P} d="M12,6 Q3,8 3,36 Q3,64 12,66 L70,66 L70,6 Z"/><path ${K} ${GL} d="M24,10 L40,13 L40,59 L24,62 Z"/><rect x="40" y="11" width="28" height="50" rx="3" ${K} ${SH}/><path ${K} fill="none" d="M9,22 Q16,36 9,50"/>
+      <rect x="74" y="3" width="123" height="66" rx="2" ${K} ${P}/><rect x="79" y="8" width="113" height="56" rx="1" ${K} ${SH}/><path ${K} fill="none" d="M79,22 L192,22 M79,36 L192,36 M79,50 L192,50"/>
+      <path ${K} ${HL} d="M4,13 L10,10 L10,19 L4,20 Z M4,52 L10,53 L10,62 L4,59 Z"/><ellipse cx="32" cy="3" rx="6" ry="3" ${K} ${P}/><ellipse cx="32" cy="69" rx="6" ry="3" ${K} ${P}/>`};
+  // fram/bak: 58 x 72
+  const H={bil:12,skap:6,skapS:0,flak:2},Wd={bil:[12,46],skap:[8,50],skapS:[5,53],flak:[7,51]};
+  const end=back=>{const h=H[body],[a,b]=Wd[body];const box=body!=='bil';
+    const cab=box?`<path ${K} ${P} d="M${a},31 L${a},${h+4} Q${a},${h} ${a+4},${h} L${b-4},${h} Q${b},${h} ${b},${h+4} L${b},31 Z"/>`:`<path ${K} ${P} d="M9,31 L14,${h+3} Q15,${h} 19,${h} L39,${h} Q43,${h} 44,${h+3} L49,31 Z"/>`;
+    const glass=back?(body==='bil'?`<path ${K} ${GL} d="M14,29 L17,${h+5} L41,${h+5} L44,29 Z"/>`:body==='flak'?`<path ${K} ${GL} d="M${a+8},${h+6} L${b-8},${h+6} L${b-8},${h+14} L${a+8},${h+14} Z"/>`:`<path ${K} ${GL} d="M${a+4},${h+5} L27,${h+5} L27,${h+16} L${a+4},${h+16} Z M31,${h+5} L${b-4},${h+5} L${b-4},${h+16} L31,${h+16} Z"/><path ${K} fill="none" d="M29,${h+2} L29,57"/>`):`<path ${K} ${GL} d="M${a+3},29 L${a+(box?3:5)},${h+5} L${b-(box?3:5)},${h+5} L${b-3},29 Z"/>`;
+    const low=`<rect x="2" y="31" width="54" height="27" rx="7" ${K} ${P}/>`;
+    const lights=back?`<rect x="5" y="36" width="9" height="8" rx="2" ${K} ${TL}/><rect x="44" y="36" width="9" height="8" rx="2" ${K} ${TL}/><rect x="21" y="45" width="16" height="6" rx="1" ${K} ${P}/>`:`<rect x="5" y="36" width="10" height="7" rx="3" ${K} ${HL}/><rect x="43" y="36" width="10" height="7" rx="3" ${K} ${HL}/><rect x="19" y="36" width="20" height="9" rx="2" ${K} ${SH}/><rect x="21" y="48" width="16" height="5" rx="1" ${K} ${P}/>`;
+    const mir=back?'':`<rect x="${a-7}" y="${Math.max(h+8,16)}" width="6" height="8" rx="2" ${K} ${P}/><rect x="${b+1}" y="${Math.max(h+8,16)}" width="6" height="8" rx="2" ${K} ${P}/>`;
+    const bed=back&&body==='flak'?`<rect x="1" y="30" width="56" height="20" rx="1" ${K} ${SH}/>`:'';
+    return `${cab}${glass}${mir}${low}${bed}${lights}<rect x="5" y="58" width="11" height="12" rx="3" ${TY}/><rect x="42" y="58" width="11" height="12" rx="3" ${TY}/>`};
+  const sd=SIDE[body]||SIDE.bil,tp=TOP[body]||TOP.bil;
+  const lab=(x,y,t,b)=>`<text x="${x}" y="${y}" font-size="${b?11:10}" font-weight="${b?800:600}" fill="${b?'#28322c':'#6a756e'}" text-anchor="middle" letter-spacing="${b?1:0}">${t}</text>`;
+  const mk=marks.map((m,i)=>`<g class="dmk" data-a="dmgshow" data-id="${m.id}" style="cursor:pointer"><circle cx="${m.pt.x}" cy="${m.pt.y}" r="10" fill="#e5484d" stroke="#fff" stroke-width="2"/><text x="${m.pt.x}" y="${m.pt.y+3.6}" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">${i+1}</text></g>`).join('');
+  const sp=sel?`<g pointer-events="none"><circle cx="${sel.x}" cy="${sel.y}" r="15" fill="none" stroke="#e5484d" stroke-width="2" opacity=".55"/><circle cx="${sel.x}" cy="${sel.y}" r="8" fill="#e5484d" stroke="#fff" stroke-width="2"/></g>`:'';
+  return `<svg class="carmap${pick?' pick':''}" viewBox="0 0 340 292" role="img" aria-label="Skiss av fordonet från alla håll">
+    <g transform="translate(270,8) scale(-1,1)">${sd()}</g><g transform="translate(70,104)">${tp()}</g><g transform="translate(70,206)">${sd()}</g>
+    <g transform="translate(4,104)">${end(0)}</g><g transform="translate(278,104)">${end(1)}</g>
+    ${lab(170,92,'Höger sida')}${lab(262,92,'FRAM ▶',1)}${lab(170,192,'Ovanifrån')}${lab(33,192,'FRAM',1)}${lab(307,192,'BAK',1)}${lab(170,292-6,'Vänster sida')}${lab(78,292-6,'◀ FRAM',1)}${mk}${sp}</svg>`}
+
+function vDmg(o){if(!draft||draft.step==null)draft={step:1,cat:null,pt:null,loc:'',cm:'',ph:'',usable:''};const d=draft;const isV=!!bodyOf(o);
+  const prev=openFel(o).filter(f=>f.kind==='skada');const marks=prev.filter(f=>f.pt);
+  if(d.step===1)return `${isV?`<h3 class="sec" style="margin-top:0">Befintliga skador <small class="mut">${prev.length}</small></h3><div class="card" style="padding:8px">${carSVG(marks,false,null,bodyOf(o))}</div>${prev.length?`<p class="note" style="margin:6px 0 0">Tryck på en markering för att se skadan.</p>`:''}`:`<h3 class="sec" style="margin-top:0">Befintliga skador <small class="mut">${prev.length}</small></h3>`}
+    ${prev.filter(f=>!f.pt||!isV).map(f=>`<div class="fel">${photoHTML(f.photo)||`<span class="thumb"></span>`}<div><b>${esc(felTit(f))}</b><p>${esc(f.txt)}</p><div class="mut">${fd(f.d)}${f.loc?' · '+esc(f.loc):''}</div></div></div>`).join('')}
+    ${!prev.length&&!isV?'<p class="mut">Inga skador registrerade.</p>':''}
+    <h3 class="sec">Anmäl ny skada</h3><div class="list">${dmgFor(o).map(i=>`<button class="veh" data-a="dmgcat" data-i="${i.id}"><span class="kk" style="width:40px;height:40px;border-radius:10px;color:var(--fel)">${ic('dmg','width:22px;height:22px')}</span><span><b>${esc(catShort(i.t))}</b><small>Tryck för att anmäla</small></span><span class="pill p-fel">Anmäl skada</span></button>`).join('')}</div><div style="height:8px"></div>`;
+  const cat=db.dmg.items.find(i=>i.id===d.cat)||{t:'Skada'};
+  return `<p class="mut" style="margin:0 0 8px"><b style="color:var(--ink)">${esc(catShort(cat.t))}</b></p>
+  ${isV?`<h3 class="sec" style="margin-top:0">Var sitter skadan?</h3><div class="card" style="padding:8px">${carSVG(marks,true,d.pt,bodyOf(o))}</div><p class="note" style="margin:6px 0 0">${d.pt?'Markerad: <b>'+esc(d.loc)+'</b>. Tryck igen för att flytta markeringen.':'Tryck på skissen där skadan finns. Röda siffror är skador som redan är anmälda.'}</p>`
+   :`<div class="field" style="margin-top:0"><span class="lbl">Var sitter skadan?</span><div class="locs">${db.dmg.locs.map(l=>`<button class="chip ${d.loc===l?'on':''}" data-a="dmgloc" data-v="${esc(l)}">${esc(l)}</button>`).join('')}</div></div>`}
+  <div class="field"><span class="lbl">Typ av skada <small class="mut" style="font-weight:400">Välj en eller flera</small></span><div class="locs">${DTYPES.filter(t=>isV||!/fälg|däck/i.test(t)).map(t=>`<button class="chip ${(d.typ||[]).includes(t)?'on':''}" data-a="dmgtyp" data-v="${t}">${t}</button>`).join('')}</div></div>
+  <div class="field"><label for="dcm">Beskriv skadan ${(d.typ||[]).length?'<small class="mut" style="font-weight:400">(valfritt)</small>':''}</label><textarea id="dcm" placeholder="T.ex. repa längs framdörren, ca 20 cm">${esc(d.cm)}</textarea></div>
+  <div class="field"><span class="lbl">Foto på skadan</span><div class="photo" style="margin:0">${d.ph?photoHTML(d.ph)+'<button class="btn sm" data-a="dmgunph">Ta bort</button>':`<button class="btn" data-a="dmgph">${ic('cam','width:20px;height:20px;vertical-align:-5px')} Ta eller välj foto</button>`}</div></div>
+  <div class="field"><span class="lbl">Kan ${isV?'fordonet':'redskapet'} användas?</span><div class="ans">${['Ja','Begränsat','Nej, ur drift'].map((x,j)=>`<button data-a="dmguse" data-v="${x}" class="${d.usable===x?['sel-ok','sel-mid','sel-fel'][j]:''}">${x}</button>`).join('')}</div></div><div style="height:8px"></div>`}
+const dmgFooter=()=>draft?.step===2?`<div class="sticky"><button class="btn" data-a="dmgback">Tillbaka</button><button class="btn fel" style="flex:1" data-a="dmgsend">Skicka skadeanmälan</button></div>`:`<div class="sticky"><button class="btn pri" style="flex:1" data-a="dmgnone">${draft?.n?'Klar, '+draft.n+(draft.n===1?' skada anmäld':' skador anmälda'):'Klar, inga nya skador'}</button></div>`;
+function finishDmg(){const o=O(cur().id),d=draft;const cat=db.dmg.items.find(i=>i.id===d.cat)||{t:'Skada'};const usable=d.usable==='Nej, ur drift'?'Nej':d.usable||'Ja';
+  const ty=(d.typ||[]).join(', ');const f={id:'f'+Date.now(),title:(ty||catShort(cat.t))+(d.loc?' ('+d.loc+')':''),obj:o.id,d:iso(today),by:meId,txt:[ty,d.cm].filter(Boolean).join('. ')||catShort(cat.t),kind:'skada',src:'Skadekontroll',usable,photo:d.ph,loc:d.loc,pt:d.pt,status:'Öppen',cat:'Kaross'};
+  db.fel.push(f);log(o.id,'Skada registrerad',f.title+(d.cm?': '+d.cm:''));notifyFel(o,'Ny skada: '+f.title);let mailed=false;if(usable==='Nej')mailed=setOOS(o,f.title);
+  save();if(d.ret&&savedRun){retRun('Ny skada anmäld');toast('Skadan är anmäld. Fortsätt med kontrollen.');return}const n=(d.n||0)+1;draft={step:1,cat:null,pt:null,loc:'',cm:'',ph:'',usable:'',n};window.scrollTo(0,0);render();toast('Skadan är anmäld.'+(mailed?' Mejl till Admin.':'')+' Anmäl fler eller tryck Klar.')}
+function retRun(ans){const S=savedRun;savedRun=null;stack.pop();draft=S.draft;if(ans)draft.ans[S.i]=ans;modal=null;render();window.scrollTo(0,S.y)}
+document.addEventListener('click',e=>{const s=e.target.closest('svg.carmap.pick');if(!s||!draft)return;const P=s.createSVGPoint();P.x=e.clientX;P.y=e.clientY;const p=P.matrixTransform(s.getScreenCTM().inverse());const r=dReg(p);
+  if(!r){toast('Tryck på någon av bilvyerna.');return}draft.cm=val('dcm')||draft.cm;draft.pt={x:Math.round(p.x),y:Math.round(p.y)};draft.loc=r;render()});
+
+/* ---------- händelser ---------- */
+const val=id=>document.getElementById(id)?.value??'';
+function finishRun(){
+  const o=O(cur().id),k=cur().k;const L=k==='S'?db.dmg.items:active(o,k);const devs=L.filter(i=>draft.ans[i.id]&&isDev(i,draft.ans[i.id]));
+  if(k!=='S'){o.last[k]=iso(today);if(draft.val!==''){o.meter=Number(draft.val);o.meterDate=iso(today)}}
+  const usable=draft.usable==='Nej, ur drift'?'Nej':draft.usable||'Ja';
+  devs.forEach(i=>{const qt=k==='S'?'':quickTxt(i);const txt=k==='S'?(draft.cm[i.id]||i.t):`${i.t}: ${qt||draft.ans[i.id]}${draft.cm[i.id]?'. '+draft.cm[i.id]:''}`;
+    db.fel.push({id:'f'+Date.now()+i.id,title:k==='S'?i.t:quickTitle(i),obj:o.id,d:iso(today),by:meId,txt,kind:k==='S'?'skada':'fel',src:KN[k],usable,photo:draft.ph[i.id]||'',loc:draft.loc[i.id]||'',status:'Öppen',cat:'Övrigt'});
+    if(k==='S')log(o.id,'Skada registrerad',txt)});
+  log(o.id,KN[k],devs.length?`${devs.length} avvikelse${devs.length>1?'r':''}${k==='S'?'':': '+devs.map(i=>i.t).join(', ')}`:(k==='S'?'Inga nya skador':'Alla punkter OK')+(draft.val!==''?` · ${nf(draft.val)} ${o.unit}`:''));
+  if(devs.length)notifyFel(o,`${KN[k]} med ${devs.length} avvikelse${devs.length>1?'r':''}: ${devs.map(i=>i.t).join(', ')}`);
+  let mailed=false;if(usable==='Nej')mailed=setOOS(o,devs.map(i=>draft.cm[i.id]||i.t).join(', '));
+  runReminders();save();draft=null;stack.pop();window.scrollTo(0,0);render();
+  toast(`${KN[k]} skickad.${devs.length?` ${devs.length} ${k==='S'?'skad'+(devs.length>1?'or':'a'):'felanmälan'+(devs.length>1?'ar':'')} skapad${devs.length>1?'e':''}.`:''}${mailed?' Mejl till Admin.':''}`);
+}
+function finishReport(){const o=O(cur().id);const usable=draft.usable==='Nej, ur drift'?'Nej':draft.usable;
+  db.fel.push({id:'f'+Date.now(),title:draft.title||'',obj:o.id,d:iso(today),by:meId,txt:draft.txt,kind:'fel',src:'Felanmälan',usable,photo:draft.ph,loc:'',status:'Öppen',cat:draft.cat});
+  log(o.id,'Felanmälan',draft.txt);notifyFel(o,'Felanmälan: '+(draft.title||draft.txt));let mailed=false;if(usable==='Nej')mailed=setOOS(o,draft.txt);
+  save();draft=null;stack.pop();render();toast('Felanmälan skickad.'+(mailed?' Mejl till Admin.':''))}
+const photoModal=(n,next)=>{modal=`<h2>Glöm ej att bifoga bild?</h2><p class="mut">${n>1?n+' avvikelser saknar':'Avvikelsen saknar'} foto. En bild gör det lättare för verkstaden att förstå felet.</p><div class="acts"><button class="btn pri" data-a="mclose">Lägg till bild</button><button class="btn" data-a="${next}">Skicka utan bild</button></div>`;render()};
+const A={
+  back,tab:d=>setTab(d.k),kind:d=>{kindF=d.k;render()},flt:d=>{flt=d.k;render()},felf:d=>{felF=d.k;render()},maintf:d=>{maintF=d.k;render()},
+  open:d=>go('veh',{id:d.id}),
+  role:()=>{modal=`<h2>Visa som</h2><p class="mut">I den riktiga versionen loggar man in med AD. Här kan du växla person för att se skillnaderna.</p>${db.users.map(u=>`<button class="roleopt ${meId===u.id?'on':''}" data-a="setrole" data-k="${u.id}"><b>${esc(u.n)}</b><span class="mut">${ROLEN(u)}${!u.admin&&!u.fa?` · ${u.objs.length?u.objs.length+(u.objs.length===1?' kopplat ':' kopplade ')+kinds(db.objs.filter(o=>u.objs.includes(o.id))):'inga egna fordon'}${u.showAll?', ser alla':''}`:''}</span></button>`).join('')}<div class="acts"><button class="btn" data-a="mclose">Stäng</button></div>`;render()},
+  setrole:d=>{meId=d.k;modal=null;tab='fordon';stack=homeStack();draft=null;flt='alla';save();render();toast('Du ser nu appen som '+me().n+' ('+ROLEN(me()).toLowerCase()+').')},
+  mclose:closeModal,
+  run:d=>{draft=null;go('run',{id:cur().id,k:d.k})},
+  todoctrl:d=>{draft=null;stack.push({v:'veh',id:d.id});go('run',{id:d.id,k:d.k})},
+  dmgcat:d=>{draft.step=2;draft.cat=d.i;window.scrollTo(0,0);render()},dmgback:()=>{if(draft.ret&&savedRun){retRun();return}draft.cm=val('dcm');draft.step=1;render()},dmgloc:d=>{draft.cm=val('dcm');draft.loc=d.v;render()},dmguse:d=>{draft.cm=val('dcm');draft.usable=d.v;render()},
+  dmgph:()=>{draft.cm=val('dcm');camTarget=p=>{draft.ph=p};cam.click()},dmgunph:()=>{draft.cm=val('dcm');draft.ph='';render()},
+  dmgsend:()=>{draft.cm=val('dcm').trim();const o=O(cur().id);if(bodyOf(o)&&!draft.pt){toast('Markera var skadan sitter på skissen.');return}if(!draft.cm&&!(draft.typ||[]).length){toast('Välj typ av skada eller beskriv den.');return}if(!draft.ph)photoModal(1,'dmgforce');else finishDmg()},dmgforce:()=>{modal=null;finishDmg()},
+  dmgnone:()=>{const o=O(cur().id);const n=draft?.n||0;if(!n)log(o.id,'Skadekontroll','Inga nya skador');save();draft=null;stack.pop();render();toast(n?'Skadekontroll klar.':'Skadekontroll klar. Inga nya skador.')},
+  dmgshow:d=>{const f=db.fel.find(x=>x.id===d.id);if(!f)return;if(draft)draft.cm=val('dcm')||draft.cm;modal=`<h2>${esc(felTit(f))}</h2><p class="mut" style="margin-top:-4px">${fd(f.d)} · ${esc(U(f.by).n)}${f.loc?' · '+esc(f.loc):''}</p>${f.photo?`<div class="bigph">${photoHTML(f.photo)}</div>`:'<p class="note">Inget foto bifogat.</p>'}<p>${esc(f.txt)}</p><div class="acts"><button class="btn" data-a="mclose">Stäng</button></div>`;render()},
+  ans:d=>{const o=O(cur().id),k=cur().k;const it=k!=='S'&&active(o,k).find(x=>x.id===d.i);
+    if(it&&isDmgItem(it)&&(d.v==='Skador finns'||d.v==='Skada')){const prev=openFel(o).filter(f=>f.kind==='skada');const b=bodyOf(o);
+      modal=`<h2>Befintliga skador</h2><p class="mut" style="margin-top:-4px">${prev.length?prev.length+(prev.length===1?' skada är redan anmäld.':' skador är redan anmälda.'):'Inga skador är anmälda än.'}</p>${b?`<div style="pointer-events:none;border:1px solid var(--line);border-radius:12px;padding:6px;margin:8px 0">${carSVG(prev.filter(f=>f.pt),false,null,b)}</div>`:''}${prev.length?`<ol style="margin:4px 0 10px;padding-left:20px">${prev.map(f=>`<li>${esc(felTit(f))}${f.txt&&f.txt.replace(/[.\s]+$/,'')!==felTit(f)?`<br><small class="mut">${esc(f.txt)}</small>`:''}</li>`).join('')}</ol>`:''}
+      <p style="font-weight:700;font-size:18px;margin:12px 0 6px">Vill du registrera en ny skada?</p><div class="acts"><button class="btn fel" data-a="dmgyes" data-i="${d.i}">Ja, anmäl ny skada</button><button class="btn" data-a="dmgno" data-i="${d.i}">Nej, bara befintliga</button></div>`;render();return}
+    draft.ans[d.i]=d.v;render()},
+  qpick:d=>{const a=draft.q[d.i]=draft.q[d.i]||[];const j=a.indexOf(d.v);j<0?a.push(d.v):a.splice(j,1);render()},qside:d=>{draft.sd[d.i]=draft.sd[d.i]===d.v?'':d.v;render()},
+  dmgtyp:d=>{draft.cm=val('dcm');const a=draft.typ=draft.typ||[];const j=a.indexOf(d.v);j<0?a.push(d.v):a.splice(j,1);render()},
+  tmedit:d=>{const t=cur().id,T=tplOf(t);const j=+d.i;const m=j<0?{n:'',u:'ar',e:1,md:'',to:'fa'}:T.maint[j];
+    modal=`<h2>${j<0?'Nytt underhåll':'Ändra underhåll'}</h2><p class="mut" style="margin-top:-4px">Mall: ${esc(t)}</p>
+    <div class="field"><label for="tmn">Benämning</label><input id="tmn" type="text" value="${esc(m.n)}" placeholder="T.ex. Byte av kupéfilter"></div>
+    <div class="grid2"><div class="field" style="margin:0"><label for="tmu">Intervall</label><select id="tmu">${Object.entries(UNIT).map(([k,x])=>`<option value="${k}" ${m.u===k?'selected':''}>${k==='datum'?'Fast datum':'Var '+x}</option>`).join('')}</select></div>
+    <div class="field" style="margin:0"><label for="tme">Antal <small class="mut" style="font-weight:400">eller datum MM-DD</small></label><input id="tme" type="text" value="${m.u==='datum'?esc(m.md||''):m.e}"></div></div>
+    <div class="field"><label for="tmto">Påminnelse till</label><select id="tmto"><option value="fa" ${m.to!=='anv'?'selected':''}>Fordonsansvarig</option><option value="anv" ${m.to==='anv'?'selected':''}>Användare</option></select></div>
+    <p class="note">Exempel: Var 2 år, Var 500 drifttimmar, eller Fast datum 10-15.</p>
+    <div class="acts"><button class="btn pri" data-a="tmsave" data-i="${j}">Spara</button>${j<0?'':`<button class="btn" style="color:var(--fel)" data-a="tmdel" data-i="${j}">Ta bort</button>`}<button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
+  tmsave:d=>{const t=cur().id,T=tplOf(t);const j=+d.i;const n=val('tmn').trim(),u=val('tmu'),v=val('tme').trim(),to=val('tmto');if(!n){toast('Skriv en benämning.');return}
+    const m={n,u,to,e:1,md:''};if(u==='datum'){if(!/^\d\d-\d\d$/.test(v)){toast('Skriv datum som MM-DD, t.ex. 10-15.');return}m.md=v;m.e=0}else{m.e=Math.max(1,Number(v)||1)}
+    const old=j<0?null:T.maint[j];const oldN=old?old.n:n;if(old){Object.assign(old,m)}else T.maint.push(m);let c=0,sk=0;
+    db.objs.filter(o=>o.type===t).forEach(o=>{const x=db.maint.find(y=>y.obj===o.id&&y.n===oldN);if(x){if(x.own){x.n=n;sk++;return}Object.assign(x,{n,u,e:m.e,md:m.md,to});c++}else{db.maint.push({id:o.id+'-m'+Date.now()+c,obj:o.id,n,u,e:m.e,md:m.md,to,hide:lightV(o),remDays:u==='vecka'?0:u==='manad'?3:14,remTime:'08:00',remH:Math.max(2,Math.round((m.e||0)*.1)),last:iso(today),lastH:o.meter});c++}});
+    modal=null;save();render();toast(`${n} är sparad och gäller ${c} fordon.${sk?` ${sk} med eget intervall ändrades inte.`:''}`)},
+  tmdel:d=>{const t=cur().id,T=tplOf(t);const m=T.maint[+d.i];const os=db.objs.filter(o=>o.type===t).map(o=>o.id);
+    modal=`<h2>Ta bort ${esc(m.n)}?</h2><p class="mut">Underhållet tas bort ur mallen och från ${os.length} fordon som använder den. Det går inte att ångra.</p><div class="acts"><button class="btn fel" data-a="tmdodel" data-i="${d.i}">Ta bort</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
+  tmdodel:d=>{const t=cur().id,T=tplOf(t);const m=T.maint.splice(+d.i,1)[0];const os=db.objs.filter(o=>o.type===t).map(o=>o.id);db.maint=db.maint.filter(x=>!(os.includes(x.obj)&&x.n===m.n));modal=null;save();render();toast(m.n+' är borttaget.')},
+  dmgno:d=>{draft.ans[d.i]='Befintlig skada';modal=null;render()},
+  dmgyes:d=>{const o=O(cur().id),it=active(o,cur().k).find(x=>x.id===d.i);savedRun={draft,y:window.scrollY,i:d.i};modal=null;draft={step:2,cat:dmgCatFor(it),pt:null,loc:'',cm:'',ph:'',usable:'',ret:1};go('run',{id:o.id,k:'S'})},loc:d=>{draft.loc[d.i]=d.v;render()},usable:d=>{draft.usable=d.v;render()},
+  ph:d=>{camTarget=p=>{draft.ph[d.i]=p};cam.click()},unph:d=>{delete draft.ph[d.i];render()},
+  ph1:()=>{camTarget=p=>{draft.ph=p};cam.click()},unph1:()=>{draft.ph='';render()},
+  allok:()=>{const o=O(cur().id),k=cur().k;(k==='S'?db.dmg.items:active(o,k)).forEach(i=>{if(i.a[0]==='VAL'){if(draft.val==='')draft.val=String(o.meter)}else if(!draft.ans[i.id])draft.ans[i.id]=i.a[0]});render()},
+  submit:()=>{const o=O(cur().id),k=cur().k;const L=k==='S'?db.dmg.items:active(o,k);const devs=L.filter(i=>draft.ans[i.id]&&isDev(i,draft.ans[i.id]));
+    if(draft.val!==''&&Number(draft.val)<o.meter){toast(`Värdet är lägre än förra avläsningen (${nf(o.meter)}).`);return}
+    if(devs.length&&!draft.usable){toast('Svara på om fordonet kan användas.');window.scrollTo(0,document.body.scrollHeight);return}
+    if(k==='S'&&devs.some(i=>!draft.loc[i.id])){toast('Välj var på fordonet skadan sitter.');return}
+    const np=devs.filter(i=>!draft.ph[i.id]).length;if(np)photoModal(np,'forcerun');else finishRun()},
+  forcerun:()=>{modal=null;finishRun()},
+  report:()=>{draft=null;go('report',{id:cur().id})},
+  sendrep:()=>{const rd=O(cur().id).kind!=='fordon';draft.txt=val('ftxt').trim();draft.title=val('ftit').trim();draft.cat=rd?'Redskap':val('cat');if(rd){if(!draft.txt){toast('Beskriv felet.');return}draft.title=''}else{if(!draft.title){toast('Skriv en rubrik.');return}if(!draft.txt)draft.txt=draft.title}if(!draft.ph)photoModal(1,'forcerep');else finishReport()},
+  forcerep:()=>{modal=null;finishReport()},
+  log:()=>go('log',{id:cur().id}),meter:()=>go('meter',{id:cur().id}),
+  savemeter:()=>{const o=O(cur().id);const v=Number(val('mv'));if(!v){toast('Skriv in ett värde.');return}if(v<o.meter){toast(`Lägre än förra avläsningen (${nf(o.meter)}).`);return}o.meter=v;o.meterDate=iso(today);log(o.id,'Avläsning',`${nf(v)} ${o.unit}`);runReminders();save();back();toast('Avläsningen sparad.')},
+  vmaint:()=>go('vmaint',{id:cur().id}),
+  medit:d=>{draft=null;go('medit',{id:d.id})},
+  madd:()=>{const o=O(cur().id);draft={id:'new',obj:o.id,n:'',u:'manad',e:1,md:'',to:'fa',hide:false,remDays:3,remTime:'08:00',remH:10,last:iso(today),lastH:o.meter};go('medit',{id:'new'})},
+  mdone:()=>{const m=db.maint.find(x=>x.id===cur().id);const o=O(m.obj);m.last=iso(today);if(m.u==='timmar')m.lastH=o.meter;log(o.id,'Underhåll utfört',m.n+(m.u==='timmar'?` vid ${nf(o.meter)} h`:''));save();render();toast(m.n+' markerat som utfört.')},
+  msave:()=>{const isNew=cur().id==='new';const m=isNew?draft:db.maint.find(x=>x.id===cur().id);
+    const pre=JSON.stringify([m.u,m.e,m.md]);m.n=val('mn').trim()||m.n;if(!m.n){toast('Skriv en benämning.');return}
+    if(document.getElementById('me'))m.e=Math.max(1,Number(val('me'))||1);if(document.getElementById('mmd')){const md=val('mmd');if(!/^\d\d-\d\d$/.test(md)){toast('Skriv datum som MM-DD, t.ex. 10-15.');return}m.md=md}
+    if(document.getElementById('mrd'))m.remDays=Math.max(0,Number(val('mrd'))||0);if(document.getElementById('mrh'))m.remH=Math.max(0,Number(val('mrh'))||0);
+    m.remTime=val('mrt')||'08:00';m.to=val('mto');m.hide=document.getElementById('mhide').checked;if(JSON.stringify([m.u,m.e,m.md])!==pre)m.own=1;
+    if(isNew){m.id=m.obj+'-m'+Date.now();delete m.id_;db.maint.push(m);draft=null;stack.pop();stack.push({v:'medit',id:m.id})}
+    save();render();toast('Sparat.')},
+  settings:()=>{draft=null;go('settings',{id:cur().id})},
+  nk:d=>{draft.t=val('nt');draft.a=val('na');draft.k=d.k;render()},
+  addown:()=>{const o=O(cur().id);const t=val('nt').trim();if(!t){toast('Skriv vad som ska kontrolleras.');return}o.custom.push({id:'c'+Date.now(),t,a:val('na').split('|'),k:draft.k});log(o.id,'Egen punkt',`${t} (${KN[draft.k]})`);draft={t:'',a:'OK|FEL',k:draft.k};save();render();toast('Punkten är tillagd i '+KN[o.custom.at(-1).k].toLowerCase()+'en.')},
+  delown:d=>{const o=O(cur().id);o.custom=o.custom.filter(x=>x.id!==d.i);save();render()},
+  addtpl:()=>{const t=val('nt').trim();if(!t){toast('Skriv vad som ska kontrolleras.');return}const T=tplOf(cur().id);T.items.push({id:'t'+Date.now(),t,a:val('na').split('|'),k:draft.k,nw:1,...(val('ndrv')?{drv:val('ndrv')}:{})});draft={t:'',a:'OK|FEL',k:draft.k};save();render();toast('Tillagd i '+KN[T.items.at(-1).k].toLowerCase()+'en.')},
+  tdel:d=>{const T=tplOf(cur().id);const i=T.items.findIndex(x=>x.id===d.i);const [it]=T.items.splice(i,1);lastDel={tpl:cur().id,it,i};save();render();toastUndo(`"${it.t}" är borttagen.`)},
+  tundo:()=>{if(!lastDel)return;tplOf(lastDel.tpl).items.splice(lastDel.i,0,lastDel.it);lastDel=null;document.querySelector('.toast')?.remove();save();render()},
+  tact:d=>{toggleTpl(d.id)},
+  tpldmg:()=>{draft=null;go('tpl',{id:'__dmg'})},
+  locadd:()=>{const x=val('nloc').trim();if(!x)return;if(!db.dmg.locs.includes(x))db.dmg.locs.push(x);save();render()},
+  locdel:d=>{db.dmg.locs.splice(+d.i,1);save();render()},
+  tdrv:d=>{const T=tplOf(cur().id);const i=T.items.find(x=>x.id===d.i);i.drv=d.k||undefined;if(!d.k)delete i.drv;save();modal=moveModal(d.i);render()},
+  tmove:d=>{modal=moveModal(d.i);render()},
+  tsec:d=>{const T=tplOf(cur().id);const i=T.items.findIndex(x=>x.id===d.i);const [it]=T.items.splice(i,1);it.k=d.k;T.items.push(it);save();modal=moveModal(d.i);render()},
+  tup:d=>tshift(d.i,-1),tdown:d=>tshift(d.i,1),
+  tnew:()=>{modal=`<h2>Skapa ny mall</h2><div class="field"><label for="tn">Namn</label><input id="tn" type="text" placeholder="T.ex. Brandbil"></div><div class="field"><label for="tfrom">Utgå från</label><select id="tfrom"><option value="">Tom mall</option>${Object.keys(db.tpls).map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><div class="acts"><button class="btn pri" data-a="tcreate">Skapa</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render();document.getElementById('tn')?.focus()},
+  tcreate:()=>{const n=val('tn').trim(),f=val('tfrom');if(!n){toast('Skriv ett namn.');return}if(db.tpls[n]){toast('Det finns redan en mall med det namnet.');return}
+    db.tpls[n]=f?JSON.parse(JSON.stringify(db.tpls[f])):{items:[],maint:[]};db.tpls[n].active=false;modal=null;save();draft=null;go('tpl',{id:n});toast('Mallen '+n+' är skapad men inte aktiv. Aktivera den genom att hålla fingret på den i listan.')},
+  oosoff:()=>{const o=O(cur().id);log(o.id,'Åter i drift',o.oos.why);o.oos=null;save();render();toast(o.id+' är åter i drift.')},
+  fix:d=>{const f=db.fel.find(x=>x.id===d.id);modal=`<h2>Markera åtgärdad</h2><p class="mut">${esc(f.txt)}</p><div class="field"><span class="lbl">Åtgärdat av</span><div class="ans"><button data-a="dofix" data-id="${f.id}" data-v="Verkstad">Verkstad</button><button data-a="dofix" data-id="${f.id}" data-v="Egen personal">Egen personal</button></div></div><div class="acts"><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
+  dofix:d=>{const f=db.fel.find(x=>x.id===d.id);f.status='Åtgärdad';f.fixed=d.v;const o=O(f.obj);log(o.id,'Åtgärdat',f.txt+' ('+d.v.toLowerCase()+')');modal=null;
+    if(o.oos&&!openFel(o).some(x=>x.usable==='Nej')){modal=`<h2>Sätta ${o.id} åter i drift?</h2><p class="mut">Inga fler öppna fel stoppar fordonet.</p><div class="acts"><button class="btn pri" data-a="backin" data-id="${o.id}">Ja, åter i drift</button><button class="btn" data-a="mclose">Inte nu</button></div>`}
+    save();render();toast('Markerat som åtgärdat.')},
+  backin:d=>{const o=O(d.id);log(o.id,'Åter i drift',o.oos.why);o.oos=null;modal=null;save();render();toast(o.id+' är åter i drift.')},
+  sopen:()=>{sOpen=true;render();document.getElementById('q')?.focus()},sclose:()=>{sOpen=false;q='';render()},
+  objs:()=>{sOpen=false;q='';openDet.clear();go('objs')},oedit:d=>{draft=null;go('oedit',{id:d.id})},
+  osave:()=>{const isNew=cur().id==='new';const d=draft;['id','reg','name'].forEach(k=>{const el=document.getElementById('o'+k);if(el)d[k]=el.value.trim()});
+    d.kind=val('okind');d.model=val('omodel').trim();d.fuel=val('ofuel');if(document.getElementById('obody'))d.body=val('obody');d.type=val('otpl');d.team=val('oteam');d.wp=val('owp');d.unit=val('ounit');d.meter=Number(val('ometer'))||0;d.resp=val('oresp');d.mailOOS=document.getElementById('omail').checked;d.showNr=document.getElementById('oshownr').checked;
+    if(!d.name){toast('Skriv en benämning.');return}
+    if(isNew&&!me().admin&&lightV(d)){toast('Personbilar, lätta skåp- och lastbilar och minibussar läggs till av Admin.');return}
+    const wasCopy=!!d.copyOf;
+    if(isNew){d.id=d.id.toUpperCase();if(!d.id){toast('Skriv ett nummer.');return}if(O(d.id)){toast('Numret '+d.id+' finns redan.');return}
+      const src=d.copyOf&&O(d.copyOf);delete d.copyOf;Object.assign(d,{off:src&&src.type===d.type?[...(src.off||[])]:[],custom:src&&src.type===d.type?JSON.parse(JSON.stringify(src.custom||[])):[],oos:null,meterDate:iso(today),last:{V:iso(addD(today,-7)),M:iso(addM(today,-1)),'Å':iso(addM(today,-12))}});db.objs.push(d);
+      if(src&&src.type===d.type)db.maint.filter(m=>m.obj===src.id).forEach((m,i)=>db.maint.push({...JSON.parse(JSON.stringify(m)),id:d.id+'-m'+i+Date.now(),obj:d.id,last:iso(today),lastH:d.meter}));else (db.tpls[d.type]?.maint||[]).forEach((m,i)=>db.maint.push({id:d.id+'-m'+i+Date.now(),obj:d.id,n:m.n,u:m.u,e:m.e,md:m.md||'',to:m.to||'fa',hide:!!m.hide||lightV(d),remDays:m.u==='vecka'?0:m.u==='manad'?3:14,remTime:'08:00',remH:Math.max(2,Math.round((m.e||0)*.1)),last:iso(today),lastH:d.meter}));
+      db.users.forEach(u=>{if(u.fa&&u.wp===d.wp&&!u.objs.includes(d.id))u.objs.push(d.id)});log(d.id,'Tillagd',d.name+(src?' (kopia av '+src.id+')':''))}
+    else{const o=O(d.id);const tplChanged=o.type!==d.type;Object.assign(o,{teams2:(d.teams2||[]).filter(x=>x!==d.team),model:d.model,body:d.body,fuel:d.fuel,wp:d.wp,showNr:d.showNr,reg:d.reg,name:d.name,kind:d.kind,type:d.type,team:d.team,unit:d.unit,resp:d.resp,mailOOS:d.mailOOS});if(d.meter!==o.meter){o.meter=d.meter;o.meterDate=iso(today)}if(tplChanged)o.off=[]}
+    kindF=d.kind;draft=null;save();back();if(wasCopy&&cur().v==='oedit')back();toast(d.id+(wasCopy?' är skapad som kopia.':' är sparad.'))},
+  ocopy:()=>{const o=O(cur().id);const c=JSON.parse(JSON.stringify(o));['oos','last','meterDate','off','custom'].forEach(k=>delete c[k]);Object.assign(c,{id:nextId(o.kind),reg:'',copyOf:o.id,meter:0});kindF=o.kind;draft=c;go('oedit',{id:'new'});window.scrollTo(0,0)},
+  bshow:()=>{bs={w:val('bsW'),s:val('bsS'),k:val('bsK'),v:Object.fromEntries(SHOWK().map(([k])=>[k,val('bs_'+k)]))};const L=bsObjs();const ch=Object.entries(bs.v).filter(([k,v])=>v);
+    if(!ch.length){toast('Välj minst en sak att visa eller dölja.');render();return}if(!L.length){toast('Det finns inga sådana objekt.');render();return}
+    modal=`<h2>Ändra fordonskortet på ${L.length} objekt?</h2><p class="mut">${ch.map(([k,v])=>SHOWK().find(x=>x[0]===k)[1]+(v==='1'?' visas':' döljs')).join(', ')} för ${bs.k==='fordon'?'fordonen':bs.k==='utrustning'?'redskapen':'alla fordon och redskap'} i ${esc(bs.s?bs.s+' i '+bs.w:bs.w)}. Det går att ändra på ett enskilt fordon efteråt.</p><div class="acts"><button class="btn pri" data-a="dobshow">Ändra</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
+  dobshow:()=>{const L=bsObjs();L.forEach(o=>{Object.entries(bs.v).forEach(([k,v])=>{if(v)o.show={...(o.show||{}),[k]:v==='1'}})});modal=null;save();render();toast(`Fordonskortet är ändrat på ${L.length} objekt.`)},
+  oteam2:d=>{const D=draft;['id','reg','name','model'].forEach(k=>{const el=document.getElementById('o'+k);if(el)D[k]=el.value});const L=D.teams2||[];D.teams2=L.includes(d.k)?L.filter(x=>x!==d.k):[...L,d.k];render()},
+  odel:()=>{const o=O(cur().id);modal=`<h2>Ta bort ${esc(o.id)}?</h2><p class="mut">${esc(nm(o))} tas bort tillsammans med dess fel, underhåll och historik. Det går inte att ångra.</p><div class="acts"><button class="btn fel" data-a="doodel">Ta bort</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
+  doodel:()=>{const id=cur().id;db.objs=db.objs.filter(o=>o.id!==id);db.maint=db.maint.filter(m=>m.obj!==id);db.fel=db.fel.filter(f=>f.obj!==id);db.logs=db.logs.filter(l=>l.obj!==id);db.users.forEach(u=>u.objs=u.objs.filter(x=>x!==id));modal=null;draft=null;save();back();toast(id+' är borttagen.')},
+  users:()=>{draft=null;sOpen=false;q='';openDet.clear();go('users')},tpls:()=>go('tpls'),tpl:d=>{draft=null;go('tpl',{id:d.id})},notes:()=>go('notes'),about:()=>go('about'),
+  addwp:()=>{const w=val('nwp').trim();if(!w)return;if(db.wps.includes(w)){toast('Den finns redan.');return}db.wps.push(w);db.subs[w]=[];save();go('wpedit',{id:db.wps.length-1});toast('Verksamheten '+w+' är skapad.')},
+  uedit:d=>{draft=null;openDet.delete('det-f');openDet.delete('det-u');go('uedit',{id:d.id})},
+  uall:d=>{const ids=db.objs.filter(o=>o.kind===d.k&&o.wp===draft.wp).map(o=>o.id);const on=ids.every(i=>draft.objs.includes(i));draft.objs=on?draft.objs.filter(i=>!ids.includes(i)):[...new Set([...draft.objs,...ids])];openDet.add(d.k==='fordon'?'det-f':'det-u');render()},
+  wpedit:d=>{openDet.clear();go('wpedit',{id:+d.id})},
+  wpren:()=>{renWp(cur().id,val('wpn').trim())},
+  renask:d=>{const isW=d.k==='wp';const w=isW?db.wps[+d.i]:db.wps[cur().id];const old=isW?w:db.subs[w][+d.i];
+    modal=`<h2>Byt namn</h2><p class="mut" style="margin-top:-4px">${isW?'Verksamheten':'Underavdelningen'} ${esc(old)}. Personal, fordon och ansvariga följer med.</p><div class="field"><label for="rnn">Nytt namn</label><input id="rnn" type="text" value="${esc(old)}"></div><div class="acts"><button class="btn pri" data-a="dorename" data-k="${d.k}" data-i="${d.i}">Spara</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render();setTimeout(()=>{const el=document.getElementById('rnn');el?.focus();el?.select()},50)},
+  dorename:d=>{const n=val('rnn').trim();if(d.k==='wp'){if(renWp(+d.i,n)!==false){modal=null;render()}return}
+    const w=db.wps[cur().id],S=db.subs[w],old=S[+d.i];if(!n||n===old){modal=null;render();return}if(S.includes(n)){toast('Det namnet finns redan.');return}
+    S[+d.i]=n;db.users.forEach(u=>{if(u.wp===w){if(u.sub===old)u.sub=n;if(u.samoSub===old)u.samoSub=n}});db.objs.forEach(o=>{if(o.wp===w){if(o.team===old)o.team=n;if(o.teams2)o.teams2=o.teams2.map(x=>x===old?n:x)}});if(bs.s===old)bs.s=n;if(bulk.s===old)bulk.s=n;modal=null;save();render();toast(old+' heter nu '+n+'.')},
+  wpdel:()=>{const i=cur().id,w=db.wps[i];if(db.wps.length===1){toast('Det måste finnas minst en verksamhet.');return}
+    {const no=db.objs.filter(o=>o.wp===w).length;if(no){toast(`${w} har ${no} fordon och redskap och kan inte tas bort.`);return}}
+    const n=db.users.filter(u=>u.wp===w).length;modal=`<h2>Ta bort ${esc(w)}?</h2><p class="mut">${n?`${n} ${n===1?'person':'personer'} blir utan verksamhet och kan flyttas till en annan.`:'Verksamheten har ingen personal.'} Underavdelningarna tas också bort.</p><div class="acts"><button class="btn fel" data-a="dowpdel">Ta bort</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
+  bulktpl:()=>{const w=db.wps[cur().id];bulk={t:val('bwT'),s:val('bwS'),k:val('bwK')};const L=bulkObjs(w);const where=bulk.s?bulk.s+' i '+w:w;
+    if(!L.length){toast('Det finns inga sådana objekt i '+where+'.');render();return}const ch=L.filter(o=>o.type!==bulk.t).length;
+    modal=`<h2>Byt mall på ${L.length} ${L.length===1?'objekt':'objekt'}?</h2><p class="mut">${esc(bulk.t||'Ingen mall, bara skadekontroll')} används för ${bulk.k==='fordon'?'fordonen':bulk.k==='utrustning'?'redskapen':'alla fordon och redskap'} i ${esc(where)}. ${ch<L.length?(L.length-ch)+' har redan den mallen. ':''}Underhåll och historik påverkas inte.</p><div class="acts"><button class="btn pri" data-a="dobulk">Byt mall</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
+  respedit:d=>{const w=db.wps[cur().id];const x=+d.i<0?'':db.subs[w][+d.i];const os=scopeObjs(w,x);const where=x?esc(x)+' i '+esc(w):'hela '+esc(w);
+    const fas=db.users.filter(u=>!u.admin&&(u.fa||u.wp===w)).sort((a,b)=>(b.fa-a.fa)||a.n.localeCompare(b.n,'sv'));const cand=db.users.filter(u=>!u.admin&&u.wp===w).sort((a,b)=>a.n.localeCompare(b.n,'sv'));const sa=samoOf(w,x);
+    modal=`<h2>Ansvariga för ${where}</h2><p class="mut" style="margin-top:-4px">Gäller ${os.length} objekt${x?'':' i alla underavdelningar'}.</p>
+    <div class="field"><label for="rfa">Fordonsansvarig</label><select id="rfa">${(R=>(R.length>1?`<option value="" selected>Olika i dag (${R.map(id=>esc(U(id).n)).join(', ')})</option>`:'')+`<option value="-" ${R.length?'':'selected'}>Ingen vald</option>`)([...new Set(os.map(o=>o.resp).filter(Boolean))])}${fas.map(u=>`<option value="${u.id}" ${(R=>R.length===1&&R[0]===u.id?'selected':'')([...new Set(os.map(o=>o.resp).filter(Boolean))])}>${esc(u.n)}${u.fa?'':' (blir fordonsansvarig)'}</option>`).join('')}</select><small class="mut">Sätts som ansvarig på ${os.length===1?'objektet':'alla '+os.length+' objekt'}. Kan lämnas tom om det finns en samordnare.</small></div>
+    <div class="field"><label for="rsa">Samordnare</label><select id="rsa"><option value="-" ${sa.length?'':'selected'}>Ingen vald${x?' (samma som hela verksamheten)':''}</option>${cand.map(u=>`<option value="${u.id}" ${sa.length===1&&sa[0].id===u.id?'selected':''}>${esc(u.n)}</option>`).join('')}</select><small class="mut">Får mejl vid skador och fel på personbilar, lätta lastbilar och bussar${x?' i '+esc(x):''}.</small></div>
+    <div class="acts"><button class="btn pri" data-a="respsave" data-i="${d.i}">Spara</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
+  respsave:d=>{const w=db.wps[cur().id];const x=+d.i<0?'':db.subs[w][+d.i];const os=scopeObjs(w,x,1);const fa=val('rfa'),sa=val('rsa');const msg=[];
+    const snap=JSON.stringify({o:db.objs,u:db.users});
+    if(fa==='-'){os.forEach(o=>o.resp='');msg.push('Ingen fordonsansvarig')}else if(fa){const u=U(fa);if(!u.fa){u.fa=true}os.forEach(o=>{o.resp=fa;if(!u.objs.includes(o.id))u.objs.push(o.id)});msg.push(u.n+' är fordonsansvarig för '+os.length+' objekt')}
+    if(sa){samoOf(w,x).forEach(u=>{if(u.id!==sa){u.samo=false;u.samoSub=''}});if(sa!=='-'){const u=U(sa);u.samo=true;u.samoSub=x;msg.push(u.n+' är samordnare')}else msg.push('Samordnaren är borttagen')}
+    const miss=scopeObjs(w,x).filter(o=>!o.resp&&!samoFor(o).length);if(miss.length){const S=JSON.parse(snap);db.objs=S.o;db.users=S.u;toast(`${miss.length} ${miss.length===1?'fordon':'fordon'} skulle sakna både fordonsansvarig och samordnare (t.ex. ${lbl(miss[0])} i ${miss[0].team||'ingen avdelning'}). Välj minst en av dem.`);return}
+    modal=null;save();render();toast(msg.length?msg.join('. ')+'.':'Inget ändrades.')},
+  dobulk:()=>{const w=db.wps[cur().id];const L=bulkObjs(w);L.forEach(o=>{if(o.type!==bulk.t){o.type=bulk.t;o.off=[]}});if(bulk.t&&db.wpTpls[w]&&!db.wpTpls[w].includes(bulk.t))db.wpTpls[w].push(bulk.t);modal=null;save();render();toast(`${L.length} objekt använder nu ${bulk.t||'bara skadekontroll'}.`)},
+  dowpdel:()=>{const i=cur().id,w=db.wps[i];db.wps.splice(i,1);if(adminWp===w)adminWp='';delete db.subs[w];delete db.wpTpls[w];db.users.forEach(u=>{if(u.wp===w){u.wp='';u.sub=''}});modal=null;save();back();toast(w+' är borttagen.')},wps:()=>go('wps'),
+  addsub:()=>{const x=val('nsub').trim();if(!x)return;const L=db.subs[draft.wp];if(!L.includes(x))L.push(x);draft.sub=x;save();render();toast('Underavdelningen '+x+' är skapad.')},
+  addsubw:()=>{const w=db.wps[cur().id],x=val('nsubw').trim();if(!x)return;if(db.subs[w].includes(x)){toast('Den finns redan.');return}db.subs[w].push(x);save();render();toast('Underavdelningen '+x+' är skapad.')},
+  delsub:d=>{const w=db.wps[cur().id],x=db.subs[w][+d.i];db.subs[w].splice(+d.i,1);db.users.forEach(u=>{if(u.wp===w&&u.sub===x)u.sub=''});save();render();toast(x+' är borttagen.')},
+  usave:()=>{const d=draft;d.n=val('un').trim();d.mail=val('um').trim();d.phone=val('up').trim();d.wp=me().admin?val('uw'):me().wp;if(d.sub==='__new')d.sub='';if(!d.n){toast('Skriv ett namn.');return}
+    if(!me().admin&&(d.admin||d.fa)){toast('Bara Admin kan ändra fordonsansvariga.');return}
+    if(d.bil&&!d.car){toast('Välj vilken bil personen är bilansvarig för.');return}
+    if(d.bil)db.users.forEach(u=>{if(u.id!==d.id&&u.bil&&u.car===d.car){u.bil=false;u.car=''}});
+    if(cur().id==='new'){d.id='u'+Date.now();db.users.push(d)}else{const i=db.users.findIndex(x=>x.id===d.id);db.users[i]=d}
+    draft=null;save();back();toast(d.n+' är sparad.')},
+  udel:()=>{const u=db.users.find(x=>x.id===cur().id);modal=`<h2>Ta bort ${esc(u.n)}?</h2><p class="mut">Personen förlorar åtkomst. Historiken i loggböckerna finns kvar.</p><div class="acts"><button class="btn fel" data-a="doudel">Ta bort</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
+  doudel:()=>{db.users=db.users.filter(x=>x.id!==cur().id);modal=null;draft=null;save();back();toast('Personen är borttagen.')},
+  reset:()=>{modal=`<h2>Återställ testdata?</h2><p class="mut">Allt du har gjort i prototypen försvinner och den påhittade datan läggs tillbaka.</p><div class="acts"><button class="btn fel" data-a="doreset">Återställ</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
+  doreset:()=>{db=seed();migrate();fixDates();runReminders();modal=null;save();setTab('fordon');toast('Testdatan är återställd.')}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el){e.preventDefault();A[el.dataset.a]?.(el.dataset,el);return}
+  if(e.target.classList.contains('scrim'))closeModal()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value;const p=t.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p);return}
+  if(t.dataset.cm&&draft)draft.cm[t.dataset.cm]=t.value;if(t.id==='val'&&draft)draft.val=t.value;if(t.id==='ftxt'&&draft)draft.txt=t.value;if(t.id==='ftit'&&draft)draft.title=t.value;
+  if(cur().v==='uedit'&&draft&&['un','um','up'].includes(t.id))draft[{un:'n',um:'mail',up:'phone'}[t.id]]=t.value;
+  if((cur().v==='settings'||cur().v==='tpl')&&draft&&t.id==='nt')draft.t=t.value});
+document.addEventListener('change',e=>{const t=e.target;const c=cur();if(['settings','tpl','wpedit','tpls'].includes(c.v)&&(t.type==='checkbox'||t.tagName==='SELECT')&&!t.id?.startsWith('bw'))setTimeout(flashSaved,0);
+  if(t.id==='cat'&&draft)draft.cat=t.value;
+  if(c.v==='settings'){const o=O(c.id);
+    if(t.dataset.tog){const id=t.dataset.tog;o.off=t.checked?o.off.filter(x=>x!==id):[...o.off,id];save();render()}
+    if(t.id==='mailoos'){o.mailOOS=t.checked;save()}
+    if(t.id==='resp'){o.resp=t.value;save();toast('Fordonsansvarig ändrad.')}
+    if(t.dataset.show){o.show={...(o.show||{}),[t.dataset.show]:t.checked};save();render();toast((t.closest('label').querySelector('span').firstChild.textContent)+(t.checked?' visas nu.':' är dold.'))}
+    if(t.dataset.mshow){const m=db.maint.find(x=>x.id===t.dataset.mshow);if(m){m.hide=!t.checked;save()}}
+    if(t.id==='sbody'){o.body=t.value;save();toast('Skissen är ändrad.')}
+    if(t.id==='sbil'){const old=carOf(o);if(old){old.bil=false;old.car=''}if(t.value){const u=U(t.value);u.bil=true;u.car=o.id;if(!u.objs.includes(o.id))u.objs.push(o.id)}save();render();toast(t.value?U(t.value).n+' är bilansvarig för '+lbl(o)+'.':'Ingen bilansvarig för '+lbl(o)+'.')}
+    if(t.id==='sfuel'){o.fuel=t.value;save();render();toast(o.id+' går nu på '+FN(o.fuel).toLowerCase()+'. Checklistan är anpassad.')}
+    if(t.id==='otype'){o.type=t.value;o.off=[];save();render();toast(o.type?o.id+' använder nu mallen '+o.type+'.':o.id+' har bara skadekontroll.')}
+    if(t.id==='na')draft.a=t.value;
+    if(t.id==='oos'){if(t.checked){const m=setOOS(o,'Markerad av '+me().n);toast(o.id+' är ur drift.'+(m?' Mejl till Admin.':''))}else{log(o.id,'Åter i drift','');o.oos=null;toast(o.id+' är åter i drift.')}save();render()}}
+  if(c.v==='tpl'&&t.id==='na')draft.a=t.value;
+  if(c.v==='medit'&&t.id==='mu'){const m=c.id==='new'?draft:db.maint.find(x=>x.id===c.id);m.n=val('mn')||m.n;m.u=t.value;if(m.u==='datum'&&!m.md)m.md='10-15';m.remDays=m.u==='vecka'?0:m.u==='manad'?3:14;if(m.u==='timmar'&&m.lastH==null)m.lastH=O(m.obj).meter;if(c.id!=='new')save();render()}
+  if(c.v==='wpedit'&&t.dataset.wpt){const w=db.wps[c.id],tp=t.dataset.wpt;let L=db.wpTpls[w]||Object.keys(db.tpls).filter(x=>db.tpls[x].active);L=t.checked?[...new Set([...L,tp])]:L.filter(x=>x!==tp);db.wpTpls[w]=L;save();render();toast(t.checked?`${tp} visas för ${w}.`:`${tp} visas inte längre för ${w}.`)}
+  if(c.v==='wpedit'&&t.dataset.wpu){const u=U(t.dataset.wpu),w=db.wps[c.id];u.wp=t.checked?w:'';u.sub='';save();render();toast(t.checked?`${u.n} hör nu till ${w}.`:`${u.n} har ingen verksamhet.`)}
+  if(t.id==='awp'){adminWp=t.value;save();render();toast(adminWp?'Visar '+adminWp+'.':'Visar alla verksamheter.');return}
+  if(c.v==='objs'&&t.id&&t.id.startsWith('bs')){if(t.id==='bsW'){bs.w=t.value;bs.s=''}else if(t.id==='bsS')bs.s=t.value;else if(t.id==='bsK')bs.k=t.value;else bs.v[t.id.slice(3)]=t.value;openDet.add('det-bs');render()}
+  if(c.v==='oedit'&&draft&&cur().id==='new'&&(t.id==='otpl'||t.id==='okind')){const m=document.getElementById('omail');if(m)m.checked=lightV({kind:val('okind'),type:val('otpl'),name:val('oname')})}
+  if(c.v==='oedit'&&draft&&t.id==='owp'){draft.wp=t.value;draft.team=(db.subs[t.value]||[])[0]||'';['id','reg','name'].forEach(k=>{const el=document.getElementById('o'+k);if(el)draft[k]=el.value});render()}
+  if(c.v==='uedit'&&draft){if(t.id==='uw'){draft.wp=t.value;draft.sub='';render()}if(t.id==='us'){draft.sub=t.value;render();if(t.value==='__new')document.getElementById('nsub')?.focus()}if(t.id==='ubil'){draft.bil=t.checked;if(!t.checked)draft.car='';render();return}if(t.id==='ucar'){const old=draft.car;draft.car=t.value;if(t.value&&!draft.objs.includes(t.value))draft.objs.push(t.value);render();return}
+    const fl={uadmin:'admin',ufa:'fa',userv:'serv',uall:'showAll',usamo:'samo',udrv:'drv'}[t.id];if(fl){draft[fl]=t.checked;if(fl==='fa'&&t.checked){draft.objs=db.objs.filter(o=>o.wp===draft.wp).map(o=>o.id);toast('Alla fordon och redskap är ikryssade. Bocka ur de som inte ska ingå.')}render()}
+    if(t.dataset.uobj){const id=t.dataset.uobj;draft.objs=t.checked?[...draft.objs,id]:draft.objs.filter(x=>x!==id);render()}}});
+let sw=null,swMoved=false;
+document.addEventListener('toggle',e=>{const t=e.target;if(t.id&&t.id.startsWith('det-')){t.open?openDet.add(t.id):openDet.delete(t.id)}},true);
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.swc');document.querySelectorAll('.swc.open').forEach(x=>{if(x!==c)x.classList.remove('open')});if(!c)return;sw={c,x:e.clientX,y:e.clientY,base:c.classList.contains('open')?-96:0,dx:0,on:false};swMoved=false});
+document.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(!sw.on){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){sw.on=true;swMoved=true;sw.c.classList.add('drag')}else if(Math.abs(dy)>8){sw=null;return}else return}
+  sw.dx=dx;sw.c.style.transform=`translateX(${Math.max(-130,Math.min(0,sw.base+dx))}px)`});
+document.addEventListener('pointerup',()=>{if(!sw)return;const c=sw.c;if(sw.on){c.classList.remove('drag');c.style.transform='';c.classList.toggle('open',sw.base+sw.dx<-48)}sw=null});
+document.addEventListener('click',e=>{if(swMoved&&e.target.closest('.swc')){e.stopPropagation();e.preventDefault();swMoved=false}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)closeModal()});
+function fixDates(){if(!db.datFix){db.datFix=1;db.maint.forEach(m=>{if(m.u!=='datum'||!m.md)return;const n=mNext(m);if(n.left<-60){const [mm,dd]=m.md.split('-').map(Number);let d=new Date(today.getFullYear(),mm-1,dd);if(d>today)d=new Date(today.getFullYear()-1,mm-1,dd);m.last=iso(d)}})}}
+fixDates();runReminders();save();stack=homeStack();render();
+}
+</script>
+
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update();r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){try{toast('Ny version hämtad. Starta om appen för att använda den.')}catch(e){}}})})}).catch(()=>{})})}</script>
+</body>
+</html>
