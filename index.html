@@ -82,6 +82,7 @@ main{flex:1;padding:14px 14px 24px}
 .hero{background:var(--green);color:#fff;margin:-14px -14px 14px;padding:6px 16px 20px}
 .hero h2{font-size:34px;margin:4px 0 2px}
 .hero .htop{display:flex;align-items:center;justify-content:space-between;gap:10px}.hero .htop h2{min-width:0}.hero .htop .pill{flex:none;font-size:15px;padding:4px 12px}
+.hero .resp1{display:flex;align-items:center;gap:8px;margin-top:12px;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 12px;font-size:15.5px;min-width:0}.hero .resp1 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero .who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.hero .who>div{background:rgba(255,255,255,.16);border-radius:12px;padding:6px 12px;min-width:0}.hero .who small{display:block;font-size:12.5px;opacity:.85}.hero .who b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero .meta{opacity:.9;font-size:16px}
 .stat{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:9px 12px;border-radius:10px;font-weight:700;font-size:17px;cursor:default;user-select:none}.stat i{width:12px;height:12px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
@@ -536,7 +537,7 @@ function vVeh(){
   const mt=db.maint.filter(m=>m.obj===o.id&&!m.hide);const mdue=mt.filter(m=>mNext(m).st!=='ok').length;
   const serv=access(o)==='serv';
   return `<div class="hero"><div class="htop"><h2>${esc(o.model||o.name)}</h2>${(x=>x&&shows(o,'nr')?`<span class="pill">${esc(x)}</span>`:'')(lbl(o)===o.id?o.reg:o.id)}</div>
-  ${stBadge(o)}<div class="who">${o.resp?`<div><small>Ansvarig</small><b>${esc(U(o.resp).n)}</b></div>`:(L=>L.length?`<div><small>Samordnare</small><b>${esc(L.map(u=>u.n).join(', '))}</b></div>`:'')(samoFor(o))}${(x=>x?`<div><small>Bilansvarig</small><b>${esc(x.n)}</b></div>`:'')(carOf(o))}</div>${(o.teams2||[]).length?`<div class="meta" style="margin-top:8px;font-size:14.5px">Delas av ${esc([o.team,...o.teams2].join(' och '))}</div>`:''}
+  ${stBadge(o)}${(()=>{const b=carOf(o);const L=b?['Bilansvarig',b.n]:o.resp?['Ansvarig',U(o.resp).n]:(S=>S.length?['Samordnare',S.map(u=>u.n).join(', ')]:null)(samoFor(o));return L?`<div class="resp1">${ic('users','width:18px;height:18px;flex:none')}<span>${L[0]}: <b>${esc(L[1])}</b></span></div>`:''})()}${(o.teams2||[]).length?`<div class="meta" style="margin-top:8px;font-size:14.5px">Delas av ${esc([o.team,...o.teams2].join(' och '))}</div>`:''}
   ${serv||!shows(o,'meter')?'':`<div class="meter"><span><small style="opacity:.8">${o.unit==='km'?'Mätarställning':'Drifttimmar'}, avläst ${fd(o.meterDate)}</small><br><strong>${nf(o.meter)} ${o.unit}</strong></span><button class="btn sm" data-a="meter">Rapportera</button></div>`}</div>
   ${o.oos?`<div class="banner"><div>Ur drift sedan ${fd(o.oos.d)}<br><span>${esc(o.oos.why)}</span></div>${canManage()?'<button class="btn sm" data-a="oosoff">Åter i drift</button>':''}</div>`:''}
   ${serv?!shows(o,'S')?'<div class="empty">Ingen skadekontroll för det här redskapet.</div>':`<div class="grid2"><button class="big felb" data-a="run" data-k="S" style="grid-column:1/-1">${ic('dmg')}<b>Skadekontroll</b><small>Tidigare skador och ny skada</small></button></div>`:
