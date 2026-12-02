@@ -1116,6 +1116,17 @@ fixDates();runReminders();save();stack=homeStack();render();
 }
 </script>
 
+<div id="inst" style="display:none;position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;background:#fff;border:2px solid #0b7f86;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.2);font:15px/1.35 Barlow,system-ui,sans-serif;color:#13201f">
+<div style="display:flex;gap:10px;align-items:flex-start"><img src="icon-192.png" alt="" style="width:40px;height:40px;border-radius:10px;flex:none"><div style="flex:1"><b style="font-size:16px">Installera Fordonskoll</b><div id="insttxt" style="margin-top:2px"></div></div><button id="instx" aria-label="Stäng" style="border:0;background:none;font-size:22px;line-height:1;color:#556;padding:0 2px">×</button></div>
+<button id="instbtn" style="display:none;margin-top:10px;width:100%;border:0;border-radius:12px;background:#0b7f86;color:#fff;font:700 16px Barlow,system-ui,sans-serif;padding:11px">Installera appen</button></div>
+<script>(()=>{const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(st)return;let seen=false;try{seen=localStorage.getItem('fk-inst-x')==='1'}catch(e){}if(seen)return;
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),inapp=/FBAN|FBAV|Instagram|Line\/|wv\)|; wv|Claude/i.test(ua)||(ios&&!/Safari/.test(ua)),el=document.getElementById('inst'),tx=document.getElementById('insttxt'),bt=document.getElementById('instbtn');let dp=null;
+const show=h=>{tx.innerHTML=h;el.style.display='block'};
+document.getElementById('instx').onclick=()=>{el.style.display='none';try{localStorage.setItem('fk-inst-x','1')}catch(e){}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;bt.style.display='block';show('Lägg appen på hemskärmen så öppnas den i helskärm, som en vanlig app.')});
+bt.onclick=async()=>{if(!dp)return;dp.prompt();const r=await dp.userChoice;dp=null;el.style.display='none'};
+addEventListener('appinstalled',()=>{el.style.display='none'});
+setTimeout(()=>{if(dp)return;if(inapp)show(ios?'Öppna sidan i <b>Safari</b> för att kunna installera den.':'Öppna sidan i <b>Chrome</b> för att kunna installera den.');else if(ios)show('Tryck på <b>Dela</b> (rutan med pil uppåt) och välj <b>Lägg till på hemskärmen</b>.');else show('Tryck på menyn <b>⋮</b> och välj <b>Installera app</b> eller <b>Lägg till på startskärmen</b>.')},2500)})()</script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{r.update();r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){try{toast('Ny version hämtad. Starta om appen för att använda den.')}catch(e){}}})})}).catch(()=>{})})}</script>
 </body>
 </html>
