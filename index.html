@@ -43,7 +43,7 @@ h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;
 .aside li{margin:6px 0}
 .app{width:100%;max-width:480px;min-height:100svh;background:var(--bg);display:flex;flex-direction:column;position:relative}
 .top{position:sticky;top:0;z-index:20;background:var(--green);color:var(--onc);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;min-height:56px}
-.top h1.hplate{margin:0;overflow:visible;flex:none}.top .hplate+.rolebtn{margin-left:auto}.top .hplate .plate{height:40px;font-size:23px}
+.top h1.hplate{position:absolute;left:50%;transform:translateX(-50%);margin:0;overflow:visible;flex:none}.top .hplate+.rolebtn{margin-left:auto}.top .hplate .plate{height:40px;font-size:23px}
 .top h1{font-size:25px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{background:none;border:0;color:inherit;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;cursor:pointer;flex:none}
 .ib:hover{background:rgba(255,255,255,.12)}
@@ -213,7 +213,7 @@ back:'<path d="M15 5l-7 7 7 7"/>',
 week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/>',
 month:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/>',
 year:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v5M10 15l2-2"/>',
-hist:'<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/>',book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',hist:'<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/>',book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
 dmg:'<path d="M5 18H3.5a1 1 0 0 1-1-1v-3.5l1.8-3.8A1.5 1.5 0 0 1 5.7 8.8H12l3 3.7h4.5A2 2 0 0 1 21.5 14.5V17a1 1 0 0 1-1 1H19M9 18h6"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M7 12.5h3"/><path d="M18 1.8v2.6M21.6 3.4l-1.9 1.8M14.4 3.4l1.9 1.8M22.5 7.5h-2.4"/>',
 gear:'<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
 cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -300,8 +300,12 @@ const scopeObjs=(w,x,own)=>db.objs.filter(o=>o.wp===w&&(!x||o.team===x||!own&&(o
 const samoOf=(w,x)=>db.users.filter(u=>u.samo&&u.wp===w&&(u.samoSub||'')===(x||''));
 const samoHit=(u,o)=>u.samo&&u.wp===o.wp&&(!u.samoSub||u.samoSub===o.team||(o.teams2||[]).includes(u.samoSub));
 const samoFor=o=>{const L=db.users.filter(u=>samoHit(u,o));const sp=L.filter(u=>u.samoSub);return sp.length?sp:L};
+const ntfDef=u=>u.admin?{mail:1,push:0}:u.fa?{mail:1,push:1}:u.samo?{mail:1,push:0}:{mail:0,push:1};
+const ntfOf=u=>({...ntfDef(u),...(u.ntf||{})});
+function sendTo(u,txt,role,rem){const n=ntfOf(u);let c=0;[['mail','mail'],['push','push']].forEach(([k,t])=>{if(n[k]){db.notes.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,6),d:iso(today),t,rem:!!rem,to:u.n+(role?' ('+role+')':''),txt});c++}});return c}
+const canRem=o=>isFA()||(me().samo&&samoHit(me(),o));
 const carOf=o=>db.users.find(u=>u.bil&&u.car===o.id);
-function notifyFel(o,what){const R=db.users.filter(u=>u.id!==meId&&(samoHit(u,o)&&lightV(o)||u.bil&&u.car===o.id));R.forEach((u,i)=>db.notes.push({id:'n'+Date.now()+'s'+i,d:iso(today),t:'mail',to:u.n+' ('+(u.bil&&u.car===o.id?'Bilansvarig':'Samordnare')+')',txt:`${lbl(o)} ${o.model||o.name}: ${what}`}));return R.length}
+function notifyFel(o,what){const R=db.users.filter(u=>u.id!==meId&&(samoHit(u,o)&&lightV(o)||u.bil&&u.car===o.id));R.forEach(u=>sendTo(u,`${lbl(o)} ${o.model||o.name}: ${what}`,u.bil&&u.car===o.id?'Bilansvarig':'Samordnare'));return R.length}
 
 /* ---------- testdata ---------- */
 function seed(){
@@ -433,7 +437,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:2,db,meId,adminWp
 const U=id=>db.users.find(u=>u.id===id)||{n:'Okänd'};
 const me=()=>U(meId);
 const isFA=(u=me())=>u.admin||u.fa;
-const own=(o,u=me())=>u.objs.includes(o.id)||o.resp===u.id;
+const own=(o,u=me())=>u.objs.includes(o.id)||o.resp===u.id||(u.samo&&samoHit(u,o)&&lightV(o));
 const access=(o,u=me())=>u.admin?(!adminWp||o.wp===adminWp?'full':null):o.wp!==u.wp?null:own(o,u)||u.showAll?'full':u.serv?'serv':null;
 const servOnly=(u=me())=>!isFA(u)&&!u.objs.length&&!u.showAll&&u.serv;
 const nm=o=>o.model||o.name;
@@ -454,8 +458,13 @@ const tplOf=id=>id==='__dmg'?db.dmg:db.tpls[id];
 const wpOk=(w,t)=>db.tpls[t]?.active!==false&&(!db.wpTpls[w]||db.wpTpls[w].includes(t));
 const shows=(o,k)=>(o.show||{})[k]??(k==='S'?o.kind==='fordon':k!=='Å'&&k!=='meter');
 const active=(o,k)=>!wpOk(o.wp,o.type)?[]:items(o).filter(i=>!o.off.includes(i.id)&&(!k||i.k===k)&&(i.k==null||shows(o,i.k)));
-const ctrlDue=(o,k)=>{const l=pd(o.last[k]);return k==='V'?addD(l,7):k==='M'?addM(l,1):addM(l,12)};
-const ctrlState=(o,k)=>{const n=diff(ctrlDue(o,k));return n<0?'late':n<=(k==='V'?0:k==='M'?3:14)?'due':'ok'};
+const WDL=['måndag','tisdag','onsdag','torsdag','fredag','lördag','söndag'];const MN=['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'];
+const REMDEF={V:{d:1,t:'08:00'},M:{d:1,t:'08:00'},'Å':{m:3,d:1,t:'08:00'},S:{e:'',d:1,t:'08:00'}};
+const remOf=(o,k)=>({...REMDEF[k],...((o.rem||{})[k]||{})});
+const kremTxt=(o,k)=>{const r=remOf(o,k);if(k==='S'&&!r.e)return 'Ingen schemalagd skadekontroll';const w=WDL[(r.d||1)-1];const t=r.t.replace(':','.');return k==='V'?`Varje ${w} kl ${t}`:k==='M'?`Den ${r.d} varje månad kl ${t}`:k==='Å'?`Den ${r.d} ${MN[(r.m||1)-1]} varje år kl ${t}`:(r.e==='M'?`Den ${r.d} varje månad kl ${t}`:`${r.e==='2V'?'Varannan':'Varje'} ${w} kl ${t}`)};
+const sOn=o=>!!remOf(o,'S').e;
+const ctrlDue=(o,k)=>{if(k==='S'){const r=remOf(o,'S');const l=pd(o.last.S||iso(addD(today,-3)));return r.e==='M'?addM(l,1):addD(l,r.e==='2V'?14:7)}const l=pd(o.last[k]);return k==='V'?addD(l,7):k==='M'?addM(l,1):addM(l,12)};
+const ctrlState=(o,k)=>{const n=diff(ctrlDue(o,k));return n<0?'late':n<=(k==='V'||k==='S'?0:k==='M'?3:14)?'due':'ok'};
 function mNext(m){const o=O(m.obj);
   if(m.u==='timmar'){const at=m.lastH+m.e,left=at-o.meter;return {at,left,st:left<=0?'late':left<=m.remH?'due':'ok',txt:left===0?'dags nu':left<0?`${nf(-left)} h över intervallet`:`om ${nf(left)} h (vid ${nf(at)} h)`}}
   let d;const l=pd(m.last);
@@ -468,20 +477,22 @@ const remTxt=m=>(m.u==='timmar'?`När ${m.remH} h återstår`:m.remDays===0?`Sam
 const openFel=o=>db.fel.filter(f=>f.obj===o.id&&f.status==='Öppen');
 const log=(obj,k,txt)=>db.logs.push({id:'l'+Date.now()+Math.random(),obj,d:iso(today),k,by:meId,txt});
 function setOOS(o,why){if(o.oos)return;o.oos={d:iso(today),why,by:meId};log(o.id,'Ur drift',why);
-  if(o.mailOOS){const a=db.users.find(u=>u.admin);db.notes.push({id:'n'+Date.now(),d:iso(today),t:'mail',to:a.n+' (Admin)',txt:`${o.id} ${o.name} är markerad ur drift: ${why}`});return true}}
+  if(o.mailOOS){const a=db.users.find(u=>u.admin);db.notes.push({id:'n'+Date.now(),d:iso(today),t:'mail',to:a.n+' (Admin)',txt:`${lbl(o)} ${nm(o)} är markerad ur drift: ${why}`});return true}}
 function todo(){
   const out=[];const mine=!me().admin;
   db.objs.forEach(o=>{
     if(o.oos||access(o)!=='full'||(mine&&!own(o)))return;
-    ['V','M','Å'].forEach(k=>{if(!active(o,k).length)return;const st=ctrlState(o,k);if(st!=='ok')out.push({o,k,st,d:ctrlDue(o,k),kind:'ctrl'})});
+    ['V','M','Å','S'].forEach(k=>{if(k==='S'?!(sOn(o)&&shows(o,'S')):!active(o,k).length)return;const st=ctrlState(o,k);if(st!=='ok')out.push({o,k,st,d:ctrlDue(o,k),kind:'ctrl'})});
     db.maint.filter(m=>m.obj===o.id&&!m.hide&&(isFA()||m.to==='anv')).forEach(m=>{const n=mNext(m);if(n.st!=='ok')out.push({o,m,st:n.st,n,kind:'maint'})})});
   return out.sort((a,b)=>(own(b.o)-own(a.o))||((a.st==='late'?0:1)-(b.st==='late'?0:1)));
 }
 function runReminders(){/* simulerar utskick av påminnelser kl 08.00 */
   const sent=new Set(db.sentRem);let c=0;
   db.maint.forEach(m=>{if(m.hide)return;const n=mNext(m);if(n.st==='ok')return;const key=m.id+'@'+(m.u==='timmar'?m.lastH:m.last);if(sent.has(key))return;sent.add(key);c++;
-    const o=O(m.obj);const R=db.users.filter(u=>u.objs.includes(o.id)&&!u.admin&&!u.fa&&!quiet(u));const SA=samoFor(o);const to=m.to==='fa'||!R.length?(o.resp?U(o.resp).n+' (fordonsansvarig)':SA.length?SA.map(u=>u.n).join(', ')+' (samordnare)':(db.users.find(u=>u.admin)||{n:'Admin'}).n+' (Admin)'):R.map(u=>u.n).join(', ');
-    db.notes.push({id:'n'+Date.now()+c,d:iso(today),t:'rem',to,txt:`Påminnelse: ${m.n} på ${o.id} ${o.name}, ${n.txt}`})});
+    const o=O(m.obj);const R=db.users.filter(u=>u.objs.includes(o.id)&&!u.admin&&!u.fa);const SA=samoFor(o);const txt=`Påminnelse: ${m.n} på ${lbl(o)} ${nm(o)}, ${n.txt}`;
+    if(m.to!=='fa'&&R.length)R.forEach(u=>sendTo(u,txt,'',1));else if(o.resp)sendTo(U(o.resp),txt,'fordonsansvarig',1);else if(SA.length)SA.forEach(u=>sendTo(u,txt,'samordnare',1));else{const a=db.users.find(u=>u.admin);if(a)sendTo(a,txt,'Admin',1)}});
+  db.objs.forEach(o=>{if(o.oos)return;['V','M','Å','S'].forEach(k=>{if(k==='S'?!(sOn(o)&&shows(o,'S')):!(shows(o,k)&&active(o,k).length))return;const st=ctrlState(o,k);if(st==='ok')return;const key=o.id+':'+k+'@'+iso(ctrlDue(o,k));if(sent.has(key))return;sent.add(key);
+    const R=db.users.filter(u=>u.objs.includes(o.id)&&!u.admin&&!u.fa);const txt=`Påminnelse: ${KN[k]} på ${lbl(o)} ${nm(o)} ${st==='late'?'är försenad':'ska göras idag'} (${kremTxt(o,k).toLowerCase()})`;(R.length?R:[o.resp&&U(o.resp)].filter(x=>x&&x.id)).forEach(u=>sendTo(u,txt,'',1))})});
   db.sentRem=[...sent];
 }
 
@@ -516,7 +527,7 @@ function tshift(id,dir){const T=tplOf(cur().id);const it=T.items.find(x=>x.id===
 let tt;function toast(m){clearTimeout(tt);let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el)}el.textContent=m;tt=setTimeout(()=>el.remove(),3400)}
 
 /* ---------- vyer ---------- */
-const TITLES={list:'Fordon',veh:'',run:'',fel:'Felanmälningar',todo:'Att göra',maint:'Underhåll',mer:'Mer',log:'Historik',settings:'Inställningar',vmaint:'Underhåll',medit:'Underhåll',report:'Felanmälan',users:'Användare',uedit:'Person',objs:'Fordon och redskap',wpedit:'Verksamhet',wps:'Verksamheter',tpls:'Mallar',tpl:'Mall',notes:'Notiser och mejl',about:'Om prototypen',meter:'Drifttimmar'};
+const TITLES={list:'Fordon',veh:'',run:'',fel:'Felanmälningar',todo:'Att göra',maint:'Underhåll',mer:'Mer',log:'Historik',settings:'Inställningar',vmaint:'Underhåll',medit:'Underhåll',report:'Felanmälan',users:'Användare',uedit:'Person',objs:'Fordon och redskap',wpedit:'Verksamhet',wps:'Verksamheter',tpls:'Mallar',tpl:'Mall',notes:'Notiser och mejl',mypref:'Mina inställningar',krem:'Påminnelser',about:'Om prototypen',meter:'Drifttimmar'};
 function stInfo(o){if(o.oos)return ['red','Ur drift'];const n=openFel(o).filter(f=>f.kind==='fel').length;if(n)return ['red',n+' fel'];const late=['V','M','Å'].some(k=>active(o,k).length&&ctrlState(o,k)==='late');return late?['yel','Kontroll försenad']:['grn','OK']}
 const stBadge=o=>{const [c,t]=stInfo(o);return `<div class="stat st-${c}" role="status"><i></i>Status - ${t}</div>`};
 function stPill(o){if(o.oos)return '<span class="pill p-off">Ur drift</span>';const n=openFel(o).filter(f=>f.kind==='fel').length;if(n)return `<span class="pill p-fel">${n} fel</span>`;const late=['V','M','Å'].some(k=>active(o,k).length&&ctrlState(o,k)==='late');return late?'<span class="pill p-warn">Kontroll försenad</span>':'<span class="pill p-ok">OK</span>'}
@@ -547,7 +558,7 @@ function vVeh(){
   ${shows(o,'S')?`<button class="big" data-a="run" data-k="S">${ic('dmg')}<b>Skadekontroll</b><small>${sk.length} registrerade skador</small></button>`:''}
   <button class="big ${mdue?'due':''}" data-a="vmaint">${ic('wrench')}<b>Underhåll</b><small>${mdue?mdue+' att göra':mt.length+' punkter, inget akut'}</small></button>
   <button class="big" data-a="log">${ic('hist')}<b>Historik</b><small>Kontroller, fel och ändringar</small></button>
-  ${canManage()?`<button class="big" data-a="settings">${ic('gear')}<b>Inställningar</b><small>Utökade inställningar för ${o.kind==='fordon'?'fordonet':'redskapet'}</small></button>`:''}</div>`}
+  ${canManage()||canRem(o)?`<button class="big" data-a="settings">${ic('gear')}<b>Inställningar</b><small>Utökade inställningar för ${o.kind==='fordon'?'fordonet':'redskapet'}</small></button>`:''}</div>`}
   ${fl.length&&!serv?`<h3 class="sec">Öppna fel</h3>${fl.map(felCard).join('')}`:''}
   <h3 class="sec">Registrerade skador</h3>${sk.length?sk.map(felCard).join(''):'<p class="mut">Inga registrerade skador.</p>'}`;
 }
@@ -634,14 +645,19 @@ function vMEdit(){const m=cur().id==='new'?draft:db.maint.find(x=>x.id===cur().i
   <label class="row card" style="margin:12px 0"><span>Dölj på det här fordonet<br><small class="mut">Kan slås på igen under fordonets Inställningar</small></span><input type="checkbox" class="sw" id="mhide" ${m.hide?'checked':''}></label>
   <button class="btn pri wide" data-a="msave">Spara</button>
   <p class="note">Intervallet här gäller bara det här ${o.kind==='fordon'?'fordonet':'redskapet'}. Förval för påminnelse: vecka samma dag kl 08.00, månad 3 dagar innan, år 14 dagar innan.</p>`:''}`}
-function vSettings(){const o=O(cur().id);const all=items(o);const fas=db.users.filter(u=>u.fa||u.admin);
+function vSettings(){const o=O(cur().id);const all=items(o);const fas=db.users.filter(u=>u.fa||u.admin);const REM=()=>`<h3 class="sec">Påminnelser för kontroller</h3><div class="card rows">${['V','M','Å','S'].filter(k=>k==='S'?shows(o,'S'):shows(o,k)&&items(o).some(i=>i.k===k)).map(k=>{const r=remOf(o,k);const sel=(f,opts,v)=>`<select data-rem="${k}.${f}" style="width:auto;min-width:0;padding:6px 8px">${opts.map(([a,b])=>`<option value="${a}" ${String(v)===String(a)?'selected':''}>${b}</option>`).join('')}</select>`;const days=Array.from({length:28},(_,i)=>[i+1,i+1]);const wds=WDL.map((w,i)=>[i+1,w]);const tm=`<input type="time" data-rem="${k}.t" value="${r.t}" style="width:auto;padding:6px 8px">`;
+    return `<div class="row" style="display:block"><b style="font-weight:600">${KN[k]}</b><br><small class="mut">${kremTxt(o,k)}</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${k==='V'?sel('d',wds,r.d)+tm:k==='M'?'Den '+sel('d',days,r.d)+tm:k==='Å'?sel('d',days,r.d)+sel('m',MN.map((m,i)=>[i+1,m]),r.m)+tm:sel('e',[['','Ingen'],['V','Varje vecka'],['2V','Varannan vecka'],['M','Varje månad']],r.e)+(r.e?(r.e==='M'?sel('d',days,r.d):sel('d',wds,r.d))+tm:'')}</div></div>`}).join('')}</div>
+  <p class="note" style="margin:6px 0 8px">Dag och tid för påminnelsen till dem som kör ${o.kind==='fordon'?'fordonet':'redskapet'}. Med schemalagd skadekontroll hamnar den i Att göra.</p>
+  <button class="btn wide" data-a="remall" style="margin-bottom:12px">Använd samma påminnelser för alla ${o.kind==='fordon'?'fordon':'redskap'} i ${esc(o.team||o.wp)}</button>`;
   if(!draft)draft={t:'',a:'OK|FEL',k:'V'};
+  if(!canManage())return `<div class="autosave">${ic('info','width:16px;height:16px;flex:none')}Ändringar på den här sidan sparas direkt.</div><p class="mut" style="margin:0">${esc(lbl(o))} ${esc(nm(o))}</p>${REM()}`;
   return `<div class="autosave">${ic('info','width:16px;height:16px;flex:none')}Ändringar på den här sidan sparas direkt.</div><p class="mut" style="margin:0">${esc(lbl(o))} ${esc(nm(o))}</p>
   ${o.kind==='fordon'?`<div class="field"><label for="sbody">Skiss vid skadekontroll</label><select id="sbody">${BODIES.map(([k,t])=>`<option value="${k}" ${bodyOf(o)===k?'selected':''}>${t}</option>`).join('')}</select></div>`:''}
   <div class="field"><label for="otype">Mall</label><select id="otype"><option value="" ${!o.type?'selected':''}>Ingen mall, bara skadekontroll</option>${Object.keys(db.tpls).filter(t=>wpOk(o.wp,t)||t===o.type).map(t=>`<option ${o.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
   ${o.kind==='fordon'?`<div class="field"><label for="sbil">Bilansvarig</label><select id="sbil"><option value="">Ingen vald</option>${db.users.filter(u=>!u.admin&&u.wp===o.wp).sort((a,b)=>a.n.localeCompare(b.n,'sv')).map(u=>`<option value="${u.id}" ${u.bil&&u.car===o.id?'selected':''}>${esc(u.n)}${u.bil&&u.car&&u.car!==o.id&&O(u.car)?' (har i dag '+esc(lbl(O(u.car)))+')':''}</option>`).join('')}</select><small class="mut">Får mejl vid fel och skador på fordonet och visas på fordonskortet. En person kan vara bilansvarig för en bil.</small></div>`:''}
   <h3 class="sec" style="margin-top:6px">Visas på fordonssidan</h3><div class="card rows">${[['V','Veckokontroll'],['M','Månadskontroll'],['Å','Årskontroll'],['S','Skadekontroll'],['meter',o.unit==='km'?'Mätarställning':'Drifttimmar'],['nr',lbl(o)===o.id?'Registreringsnummer':'Internnummer']].map(([k,t])=>`<label class="row"><span>${t}${k==='meter'?'<br><small class="mut">Rutan överst på fordonssidan</small>':k==='nr'?`<br><small class="mut">${esc((lbl(o)===o.id?o.reg:o.id)||'Saknas')} till höger om benämningen</small>`:''}</span><input type="checkbox" class="sw" data-show="${k}" ${shows(o,k)?'checked':''}></label>`).join('')}</div>
   <p class="note" style="margin:6px 0 12px">En avstängd kontroll visas inte och ger inga påminnelser.</p>
+  ${REM()}
   ${(L=>L.length?`<h3 class="sec">Underhåll på fordonet</h3><div class="card rows">${L.map(m=>`<div class="row"><button class="mrow" data-a="medit" data-id="${m.id}"><b>${esc(m.n)}</b>${m.own?' <span class="tag">Eget intervall</span>':''}<br><small class="mut">${intTxt(m)} · <u>Ändra</u></small></button><span><input type="checkbox" class="sw" data-mshow="${m.id}" ${m.hide?'':'checked'}></span></div>`).join('')}</div><p class="note" style="margin:6px 0 12px">Tryck på ett underhåll för att ställa ett eget intervall för just ${o.kind==='fordon'?'det här fordonet':'det här redskapet'}. Brytaren stänger av underhåll som inte gäller, t.ex. besiktning.${lightV(o)?' På personbilar, lätta lastbilar (t.ex. flakbilar) och minibussar är underhållen avstängda från början.':''}</p>`:'')(db.maint.filter(m=>m.obj===o.id))}
   <div class="card rows"><label class="row"><span>${o.kind==='fordon'?'Fordonet':'Redskapet'} är ur drift<br><small class="mut">Trasigt och får inte användas. Slå av när felet är åtgärdat.</small></span><input type="checkbox" class="sw" id="oos" ${o.oos?'checked':''}></label></div>
   ${['V','M','Å'].map(k=>{const L=all.filter(i=>i.k===k);if(!L.length)return '';return `<h3 class="sec">${KN[k]} <small class="mut">${L.filter(i=>!o.off.includes(i.id)).length} av ${L.length} på</small></h3><div class="card rows">${L.map(i=>`<label class="row"><span>${esc(i.t)}${i.own?'<span class="own" style="font-size:12px;font-weight:600;color:var(--green);background:var(--green2);border-radius:6px;padding:1px 6px;margin-left:6px">Egen</span>':''}${i.tplOwn?' <span class="tag">Mall</span>':''}<br><small class="mut">${esc(i.a.join(' / ').replace('VAL','Värde'))}</small></span><span style="display:flex;gap:8px;align-items:center">${i.own?`<button class="ib" style="color:var(--fel)" data-a="delown" data-i="${i.id}" aria-label="Ta bort">${ic('x','width:18px;height:18px')}</button>`:''}<input type="checkbox" class="sw" data-tog="${i.id}" ${o.off.includes(i.id)?'':'checked'}></span></label>`).join('')}</div>`}).join('')}
@@ -651,7 +667,7 @@ function vSettings(){const o=O(cur().id);const all=items(o);const fas=db.users.f
   <div class="field"><span class="lbl">Kontroll</span><div class="seg" style="margin:0">${['V','M','Å'].map(k=>`<button class="chip ${draft.k===k?'on':''}" data-a="nk" data-k="${k}">${KN[k]}</button>`).join('')}</div></div>
   <button class="btn pri wide" data-a="addown">Lägg till</button></div>`}
 function vTodo(){const L=todo();if(servOnly())return '<div class="empty">Servicegruppen har inga påminnelser.</div>';
-  return `<p class="mut" style="margin:0 0 12px">${!me().admin?`Kontroller och underhåll för ${(L=>L.length===1?(L[0].kind==='fordon'?'det fordon':'det redskap'):'de '+kinds(L))(vis().filter(o=>own(o)))} du är kopplad till.`:'Allt som är försenat eller snart ska göras, för alla fordon.'} Påminnelser skickas kl 08.00.</p>
+  return `<p class="mut" style="margin:0 0 12px">${!me().admin?`Kontroller och underhåll för ${(L=>L.length===1?(L[0].kind==='fordon'?'det fordon':'det redskap'):'de '+kinds(L))(vis().filter(o=>own(o)))} du är kopplad till.`:'Allt som är försenat eller snart ska göras, för alla fordon.'} Påminnelser skickas som mejl eller notis på den dag och tid som är inställd för fordonet.</p>
   ${(()=>{const row=x=>x.kind==='ctrl'?`<button class="veh" data-a="todoctrl" data-id="${x.o.id}" data-k="${x.k}"><span class="plate${isReg(x.o)?'':' nr'}">${esc(lbl(x.o))}</span><span><b>${KN[x.k]}</b><small>${esc(x.o.name)} · ${x.st==='late'?'skulle gjorts '+fd(x.d):'dags '+rel(diff(x.d))}</small></span>${x.st==='late'?'<span class="pill p-fel">Försenad</span>':'<span class="pill p-warn">Snart</span>'}</button>`:maintRow(x.m,true);
     const grp=(st,t)=>{const a=L.filter(x=>x.st===st);if(!a.length)return '';const c=a.filter(x=>x.kind==='ctrl').length,m=a.length-c;return `<h3 class="sec">${t} <small class="mut">${c} ${c===1?'kontroll':'kontroller'} · ${m} underhåll</small></h3><div class="list">${a.map(row).join('')}</div>`};
     return L.length?grp('late','Försenade')+grp('due','Snart'):'<div class="empty">Inget att göra just nu.</div>'})()}`}
@@ -670,6 +686,7 @@ function vMer(){const u=me();
   <div class="list">${canManage()?(me().admin?rowb('wps','org','Verksamheter','Verksamheter, underavdelningar och personal'):'')+rowb('users','users','Användare',me().admin?'Fordonsansvariga, servicegrupp och användare':'Lägg till och ändra användare och servicegrupp'):''}
   ${isFA()?rowb('objs','truck','Fordon och redskap',me().admin?'Lägg till, kopiera, ändra och ta bort':'Lägg till, kopiera och ändra'):''}${me().admin?rowb('tpls','tpl','Mallar','Färdiga checklistor per fordonstyp'):''}
   ${!servOnly()?rowb('notes','mail','Notiser och mejl',`${db.notes.length} utskick (simulerade)`):''}
+  ${rowb('mypref','bell','Mina inställningar','Mejl och notiser')}
   ${rowb('about','info','Om prototypen','Vad som är på riktigt och inte')}
   ${rowb('reset','reset','Återställ testdata','Börja om med påhittad data')}</div>`}
 function vUsers(){const adm=me().admin;const L=adm?db.users:db.users.filter(u=>u.wp===me().wp&&(!u.admin&&!u.fa||u.id===meId));
@@ -761,7 +778,7 @@ function vUEdit(){const adm=me().admin;const isNew=cur().id==='new';
   <h3 class="sec">Behörighet</h3><div class="card rows">
   ${adm?cb('uadmin','Admin','Ser och ändrar allt',d.admin,cur().id===meId):''}
   ${adm?cb('ufa','Fordonsansvarig','Anpassar checklistor, hanterar fel och underhåll, lägger till användare',d.fa):''}
-  ${cb('udrv','Förare','Fyller i kontroller och skadeanmälningar och läser historiken. Får inga meddelanden. Standard för nya användare',d.drv)}
+  ${cb('udrv','Förare','Fyller i kontroller och skadeanmälningar och läser historiken. Får notiser i appen. Standard för nya användare',d.drv)}
   ${cb('usamo','Samordnare','Får mejl vid skador och fel på personbilar, lätta lastbilar och bussar i verksamheten',d.samo)}
   ${cb('ubil','Bilansvarig','Ansvarar för en egen bil och får mejl vid skador och fel på den',d.bil)}
   ${d.bil?`<div class="row" style="display:block"><label for="ucar" class="lbl" style="display:block;margin-bottom:6px">Bilansvarig för</label><select id="ucar"><option value="">Välj bil</option>${db.objs.filter(o=>o.kind==='fordon'&&o.wp===d.wp).sort(byL).map(o=>`<option value="${o.id}" ${d.car===o.id?'selected':''}>${esc(lbl(o))} ${esc(nm(o))}${(x=>x&&x.id!==d.id?' ('+esc(x.n)+')':'')(carOf(o))}</option>`).join('')}</select></div>`:''}
@@ -790,7 +807,15 @@ function moveModal(id){const T=tplOf(cur().id);const i=T.items.find(x=>x.id===id
   <div class="field"><span class="lbl">Ordning i ${KN[i.k].toLowerCase()}en: ${pos+1} av ${same.length}</span><div class="grid2"><button class="btn" data-a="tup" data-i="${esc(id)}" ${pos===0?'disabled':''}>↑ Upp</button><button class="btn" data-a="tdown" data-i="${esc(id)}" ${pos===same.length-1?'disabled':''}>↓ Ned</button></div></div>
   ${cur().id==='__dmg'?'':`<div class="field"><span class="lbl">Gäller för</span><div class="seg" style="margin:0">${Object.entries({'':'Alla',el:'Bara el',forb:'Bara förbränning'}).map(([k,t])=>`<button class="chip ${(i.drv||'')===k?'on':''}" data-a="tdrv" data-i="${esc(id)}" data-k="${k}">${t}</button>`).join('')}</div><small class="mut">${DRV[i.drv||'']}</small></div>`}
   <div class="acts"><button class="btn pri" data-a="mclose">Klar</button></div>`}
-function vNotes(){const L=[...db.notes].reverse();return `<p class="mut" style="margin:0 0 8px">Det finns ingen e-postserver ännu. Här syns vad som skulle ha skickats.</p>${L.map(n=>`<div class="log"><time>${fd(n.d)}</time><div><span class="mailtag">${n.t==='mail'?'Mejl':'Påminnelse 08.00'}</span><div style="margin-top:4px">${esc(n.txt)}</div><div class="mut">Till: ${esc(n.to)}</div></div></div>`).join('')||'<div class="empty">Inga utskick.</div>'}`}
+function vNotes(){const L=[...db.notes].reverse();return `<p class="mut" style="margin:0 0 8px">Inget skickas på riktigt i prototypen. Här syns vilka mejl och notiser som skulle ha gått ut.</p>${L.map(n=>`<div class="log"><time>${fd(n.d)}</time><div><span class="mailtag" ${n.t==='push'?'style="background:#5b4bb3"':''}>${n.t==='push'?'Notis':n.t==='mail'?'Mejl':'Påminnelse'}</span>${n.rem?' <span class="mut" style="font-size:13px">påminnelse</span>':''}<div style="margin-top:4px">${esc(n.txt)}</div><div class="mut">Till: ${esc(n.to)}</div></div></div>`).join('')||'<div class="empty">Inga utskick.</div>'}`}
+function vMyPref(){const u=me();const n=ntfOf(u);const d=ntfDef(u);
+  return `<div class="autosave">${ic('info','width:16px;height:16px;flex:none')}Ändringar på den här sidan sparas direkt.</div>
+  <h3 class="sec" style="margin-top:0">Så får du meddelanden</h3><div class="card rows">
+  <label class="row"><span>Mejl<br><small class="mut">${esc(u.mail||'')}</small></span><input type="checkbox" class="sw" data-ntf="mail" ${n.mail?'checked':''}></label>
+  <label class="row"><span>Notiser i appen<br><small class="mut">Visas på telefonens låsskärm</small></span><input type="checkbox" class="sw" data-ntf="push" ${n.push?'checked':''}></label></div>
+  <p class="note" style="margin:6px 0 12px">Förval för ${esc(ROLEN(u).split(' + ')[0].toLowerCase())}: ${d.mail&&d.push?'mejl och notiser':d.mail?'mejl':'notiser'}. Admin och samordnare får mejl, fordonsansvariga får båda, bilansvariga och förare får notiser.</p>
+  ${!n.mail&&!n.push?'<div class="note" style="color:var(--fel)">Du får inga meddelanden alls nu.</div>':''}
+  <button class="btn wide" data-a="ntfreset">Återställ förval</button>`}
 function vAbout(){return `<div class="card"><h2 style="font-size:24px;margin-bottom:8px">En dummy att tycka till om</h2>
   <p>Prototypen visar flödet för Driften Gata &amp; parker: 25 fordon och 7 redskap, mallar per fordonstyp, vecko-, månads- och årskontroll, felanmälan, skadekontroll, underhåll med påminnelser och ur drift.</p>
   <p><b>Påhittat:</b> alla personer, fordon och fel. Inga riktiga personuppgifter.</p>
@@ -803,7 +828,7 @@ function render(){
   const c=cur();const v=c.v;const app=document.getElementById('app');
   const titles={oedit:()=>c.id==='new'?'Nytt objekt':lbl(O(c.id)),wpedit:()=>db.wps[c.id],veh:()=>' ',run:()=>KN[c.k],tpl:()=>c.id==='__dmg'?'Skadekontroll':c.id,medit:()=>c.id==='new'?'Nytt underhåll':'Underhåll'};
   const title=titles[v]?titles[v]():TITLES[v];
-  const body={objs:vObjs,oedit:vOEdit,wps:vWps,wpedit:vWp,uedit:vUEdit,list:vList,veh:vVeh,run:vRun,report:vReport,log:vLog,meter:vMeter,vmaint:vVMaint,medit:vMEdit,settings:vSettings,todo:vTodo,fel:vFel,maint:vMaint,mer:vMer,users:vUsers,tpls:vTpls,tpl:vTpl,notes:vNotes,about:vAbout}[v]();
+  const body={objs:vObjs,oedit:vOEdit,wps:vWps,wpedit:vWp,uedit:vUEdit,list:vList,veh:vVeh,run:vRun,report:vReport,log:vLog,meter:vMeter,vmaint:vVMaint,medit:vMEdit,settings:vSettings,todo:vTodo,fel:vFel,maint:vMaint,mer:vMer,users:vUsers,tpls:vTpls,tpl:vTpl,notes:vNotes,mypref:vMyPref,about:vAbout}[v]();
   const tabsDef=servOnly()?[['fordon','truck','Fordon'],['fel','dmg','Skador'],['mer','more','Mer']]:[['fordon','truck','Fordon'],['todo','todo','Att göra'],['fel','alert','Fel'],...(canManage()?[['maint','wrench','Underhåll']]:[]),['mer','more','Mer']];
   const nTodo=servOnly()?0:todo().filter(x=>x.st==='late').length;const nM=canManage()?maintVis().filter(m=>mNext(m).st==='late').length:0;const nFel=db.fel.filter(f=>f.status==='Öppen'&&f.kind==='fel'&&access(O(f.obj))==='full').length;
   app.innerHTML=`<header class="top">${stack.length>1?`<button class="ib" data-a="back" aria-label="Tillbaka">${ic('back')}</button>`:''}${v==='veh'?`<h1 class="hplate"><span class="plate${isReg(O(c.id))?'':' nr'}">${esc(lbl(O(c.id)))}</span></h1>`:`<h1>${esc(title)}</h1>`}<button class="rolebtn" data-a="role">${esc(me().n.split(' ')[0])} ▾</button></header>
@@ -905,6 +930,7 @@ document.addEventListener('click',e=>{const s=e.target.closest('svg.carmap.pick'
 const val=id=>document.getElementById(id)?.value??'';
 function finishRun(){
   const o=O(cur().id),k=cur().k;const L=k==='S'?db.dmg.items:active(o,k);const devs=L.filter(i=>draft.ans[i.id]&&isDev(i,draft.ans[i.id]));
+  if(k==='S')o.last.S=iso(today);
   if(k!=='S'){o.last[k]=iso(today);if(draft.val!==''){o.meter=Number(draft.val);o.meterDate=iso(today)}}
   const usable=draft.usable==='Nej, ur drift'?'Nej':draft.usable||'Ja';
   devs.forEach(i=>{const qt=k==='S'?'':quickTxt(i);const txt=k==='S'?(draft.cm[i.id]||i.t):`${i.t}: ${qt||draft.ans[i.id]}${draft.cm[i.id]?'. '+draft.cm[i.id]:''}`;
@@ -1027,6 +1053,8 @@ const A={
     modal=`<h2>Ändra fordonskortet på ${L.length} objekt?</h2><p class="mut">${ch.map(([k,v])=>SHOWK().find(x=>x[0]===k)[1]+(v==='1'?' visas':' döljs')).join(', ')} för ${bs.k==='fordon'?'fordonen':bs.k==='utrustning'?'redskapen':'alla fordon och redskap'} i ${esc(bs.s?bs.s+' i '+bs.w:bs.w)}. Det går att ändra på ett enskilt fordon efteråt.</p><div class="acts"><button class="btn pri" data-a="dobshow">Ändra</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
   dobshow:()=>{const L=bsObjs();L.forEach(o=>{Object.entries(bs.v).forEach(([k,v])=>{if(v)o.show={...(o.show||{}),[k]:v==='1'}})});modal=null;save();render();toast(`Fordonskortet är ändrat på ${L.length} objekt.`)},
   oteam2:d=>{const D=draft;['id','reg','name','model'].forEach(k=>{const el=document.getElementById('o'+k);if(el)D[k]=el.value});const L=D.teams2||[];D.teams2=L.includes(d.k)?L.filter(x=>x!==d.k):[...L,d.k];render()},
+  mypref:()=>go('mypref'),ntfreset:()=>{delete me().ntf;save();render();toast('Förvalen för din roll gäller igen.')},
+  remall:()=>{const o=O(cur().id);const L=db.objs.filter(x=>x!==o&&x.wp===o.wp&&x.team===o.team&&x.kind===o.kind);L.forEach(x=>x.rem=JSON.parse(JSON.stringify(o.rem||{})));save();render();toast(`Påminnelserna gäller nu ${L.length+1} ${o.kind==='fordon'?'fordon':'redskap'} i ${o.team||o.wp}.`)},
   odel:()=>{const o=O(cur().id);modal=`<h2>Ta bort ${esc(o.id)}?</h2><p class="mut">${esc(nm(o))} tas bort tillsammans med dess fel, underhåll och historik. Det går inte att ångra.</p><div class="acts"><button class="btn fel" data-a="doodel">Ta bort</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
   doodel:()=>{const id=cur().id;db.objs=db.objs.filter(o=>o.id!==id);db.maint=db.maint.filter(m=>m.obj!==id);db.fel=db.fel.filter(f=>f.obj!==id);db.logs=db.logs.filter(l=>l.obj!==id);db.users.forEach(u=>u.objs=u.objs.filter(x=>x!==id));modal=null;draft=null;save();back();toast(id+' är borttagen.')},
   users:()=>{draft=null;sOpen=false;q='';openDet.clear();go('users')},tpls:()=>go('tpls'),tpl:d=>{draft=null;go('tpl',{id:d.id})},notes:()=>go('notes'),about:()=>go('about'),
@@ -1080,7 +1108,9 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){q=t.value;
   if(t.dataset.cm&&draft)draft.cm[t.dataset.cm]=t.value;if(t.id==='val'&&draft)draft.val=t.value;if(t.id==='ftxt'&&draft)draft.txt=t.value;if(t.id==='ftit'&&draft)draft.title=t.value;
   if(cur().v==='uedit'&&draft&&['un','um','up'].includes(t.id))draft[{un:'n',um:'mail',up:'phone'}[t.id]]=t.value;
   if((cur().v==='settings'||cur().v==='tpl')&&draft&&t.id==='nt')draft.t=t.value});
-document.addEventListener('change',e=>{const t=e.target;const c=cur();if(['settings','tpl','wpedit','tpls'].includes(c.v)&&(t.type==='checkbox'||t.tagName==='SELECT')&&!t.id?.startsWith('bw'))setTimeout(flashSaved,0);
+document.addEventListener('change',e=>{const t=e.target;const c=cur();
+  if(c.v==='mypref'&&t.dataset.ntf){const u=me();u.ntf={...ntfOf(u),[t.dataset.ntf]:t.checked};save();render();flashSaved()}
+  if(c.v==='settings'&&t.dataset.rem){const o=O(c.id);const [k,f]=t.dataset.rem.split('.');o.rem=o.rem||{};o.rem[k]={...remOf(o,k),[f]:f==='t'||f==='e'?t.value:+t.value};if(k==='S'&&f==='e'&&t.value&&!o.last.S)o.last.S=iso(today);save();render();flashSaved();return}if(['settings','tpl','wpedit','tpls'].includes(c.v)&&(t.type==='checkbox'||t.tagName==='SELECT')&&!t.id?.startsWith('bw'))setTimeout(flashSaved,0);
   if(t.id==='cat'&&draft)draft.cat=t.value;
   if(c.v==='settings'){const o=O(c.id);
     if(t.dataset.tog){const id=t.dataset.tog;o.off=t.checked?o.off.filter(x=>x!==id):[...o.off,id];save();render()}
