@@ -67,6 +67,8 @@ main{flex:1;padding:14px 14px 24px}
 .plate{display:inline-flex;align-items:center;gap:8px;max-width:132px;min-width:98px;height:38px;padding:0 10px 0 0;overflow:hidden;white-space:nowrap;font-family:"Barlow Semi Condensed";font-weight:600;font-size:21px;letter-spacing:.6px;color:#111;background:#fff;border:1.5px solid #111;border-radius:5px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
 .plate::before{content:'S';align-self:stretch;flex:none;width:15px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;background:#1d4fa8;color:#fff;font-family:Barlow;font-size:10px;font-weight:700;letter-spacing:0}
 .plate.nr{background:var(--panel);border-color:var(--line);border-radius:8px;padding:0 10px;justify-content:center;font-weight:700;color:var(--ink)}.plate.nr::before{display:none}
+.plate:not(.nr){width:128px;min-width:0;max-width:none;justify-content:space-between}.plate:not(.nr)::after{content:'';width:0}
+.hplate .plate:not(.nr){width:138px}.plate.sm:not(.nr){width:90px}.plate.lg:not(.nr){width:158px}
 .plate.sm{height:26px;min-width:0;font-size:15px;gap:5px;padding-right:6px;border-width:1px;border-radius:4px;vertical-align:middle}.plate.sm::before{width:10px;font-size:7px;padding-bottom:2px}
 .plate.lg{height:44px;font-size:26px;max-width:none;padding-right:14px;gap:10px}.plate.lg::before{width:18px;font-size:12px}
 .veh b{display:block;font-weight:700;font-size:17.5px;line-height:1.2;color:var(--ink)}
@@ -544,7 +546,7 @@ const vis=()=>db.objs.filter(o=>access(o));
 const kinds=L=>{const f=L.some(o=>o.kind==='fordon'),u=L.some(o=>o.kind==='utrustning');return f&&u?'fordon och redskap':u?'redskap':'fordon'};
 const O=id=>db.objs.find(o=>o.id===id);
 const canManage=()=>isFA();
-const FUELS=[['el','El'],['bensin','Bensin'],['diesel','Diesel'],['hvo','HVO'],['hybrid','Laddhybrid'],['gas','Biogas']];
+const FUELS=[['el','El'],['bensin','Bensin'],['diesel','Diesel'],['hvo','HVO100'],['hybrid','Laddhybrid'],['gas','Biogas']];
 const FN=f=>(FUELS.find(x=>x[0]===f)||['','Ej angivet'])[1];
 const DRV={'':'Alla drivmedel',el:'Bara el och laddhybrid',forb:'Bara bensin, diesel, HVO, gas och hybrid',diesel:'Bara diesel och HVO'};
 const DRVS={el:'Bara el',forb:'Bara förbränning',diesel:'Bara diesel/HVO'};
@@ -1171,7 +1173,7 @@ function impParse(A){const h=A.findIndex(r=>r.some(x=>/^reg/i.test(String(x).tri
 const impActive=r=>!r.status||/aktiv|i drift|^ja$/i.test(r.status)&&!/inaktiv|avaktiv/i.test(r.status);
 function impTpl(r,wp){const t=(r.typ+' '+r.cat+' '+r.model).toLowerCase();let c=/minibuss/.test(t)?'Minibuss':/personbil/.test(t)?'Personbil':/flak/.test(t)?'Flakbil':/skåp|lätt lastbil|transit|townstar|proace|kangoo|caddy|vito/.test(t)?'Skåpbil':/lastbil/.test(t)?'Lastbil':/traktor/.test(t)?'Traktor':/lastare|lastmaskin/.test(t)?'Lastmaskin':/klippare/.test(t)?'Gräsklippare':'Personbil';
   if(wp&&!wpOk(wp,c)){const alt=(db.wpTpls[wp]||[]).find(x=>db.tpls[x]&&db.tpls[x].active!==false&&lightT(x)===lightT(c));if(alt)c=alt}return db.tpls[c]?c:Object.keys(db.tpls)[0]}
-const impFuel=r=>{const m=(r.model+' '+r.cat).toLowerCase();if(/phev|recharge|hybrid|plug-in/.test(m))return 'hybrid';if(/electric|e-|\bev\b|\bel\b|id\.\d|zoe|leaf/.test(m)||r.co2!==''&&+String(r.co2).replace(',','.')===0)return 'el';if(r.co2==='')return '';return /personbil/i.test(r.typ)?'bensin':'diesel'};
+const impFuel=r=>{const m=(r.model+' '+r.cat).toLowerCase();if(/phev|recharge|hybrid|plug-in/.test(m))return 'hybrid';if(/electric|e-|\bev\b|\bel\b|id\.\d|zoe|leaf/.test(m)||r.co2!==''&&+String(r.co2).replace(',','.')===0)return 'el';if(String(r.co2).trim()==='')return 'hvo';return /personbil/i.test(r.typ)?'bensin':'diesel'};
 const impBody=(r,tpl)=>/typ 2|stor/i.test(r.cat+' '+r.typ)?'skapS':/skåp/i.test(tpl)?'skap':/flak/i.test(tpl)?'flak':/personbil|minibuss/i.test(tpl)?(/minibuss/i.test(tpl)?'skapS':'bil'):'';
 let imp=null;
 const impTop=k=>{const c={};(imp?.rows||[]).forEach(r=>{if(r[k])c[r[k]]=(c[r[k]]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||''};
@@ -1185,7 +1187,7 @@ function impPlan(){const T=impTarget();const byReg=new Map(db.objs.filter(o=>o.r
   return {T,P,miss,del:[...P.filter(x=>x.act==='del?').map(x=>x.o),...miss]}}
 function vImp(){const i=imp;
   if(!i||!i.rows)return `<p class="mut" style="margin:0 0 12px">Läs in en Excelfil (.xlsx) eller CSV med en rad per fordon. Kolumnerna hittas på rubriken:</p>
-  <div class="card" style="margin-bottom:14px"><div class="rows">${[['Regnr','Registreringsnummer (krävs)'],['Bilsort','Fabrikat och modell'],['Fordonstyp','Väljer mall, t.ex. Personbil, Skåpbil, Lätt lastbil'],['CO2','0 tolkas som elbil'],['Region','Sparas som uppgift'],['Parkering','Var fordonet är stationerat'],['Kategori','T.ex. Lätt Lastbil Typ 2 (styr skadeskissen)'],['Status','Bara Aktiv läses in']].map(([a,b])=>`<div class="row"><b>${a}</b><span class="mut" style="text-align:right">${b}</span></div>`).join('')}</div></div>
+  <div class="card" style="margin-bottom:14px"><div class="rows">${[['Regnr','Registreringsnummer (krävs)'],['Bilsort','Fabrikat och modell'],['Fordonstyp','Väljer mall, t.ex. Personbil, Skåpbil, Lätt lastbil'],['CO2','0 = el, tom = HVO100'],['Region','Sparas som uppgift'],['Parkering','Var fordonet är stationerat'],['Kategori','T.ex. Lätt Lastbil Typ 2 (styr skadeskissen)'],['Status','Bara Aktiv läses in']].map(([a,b])=>`<div class="row"><b>${a}</b><span class="mut" style="text-align:right">${b}</span></div>`).join('')}</div></div>
   ${i?.err?`<p class="note" style="color:var(--fel)">${esc(i.err)}</p>`:''}${i?.busy?'<p class="mut">Läser filen …</p>':''}
   <label class="btn pri wide" style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">${ic('upload','width:18px;height:18px')} Välj fil<input type="file" id="impf" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
   <p class="note">Filen läses bara i den här webbläsaren. Inget skickas iväg.</p>`;
