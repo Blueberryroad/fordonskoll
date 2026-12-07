@@ -87,7 +87,7 @@ main{flex:1;padding:14px 14px 24px}
 .hero .who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.hero .who>div{background:rgba(255,255,255,.16);border-radius:12px;padding:6px 12px;min-width:0}.hero .who small{display:block;font-size:12.5px;opacity:.85}.hero .who b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero .meta{opacity:.9;font-size:16px}
 .stat{display:flex;align-items:center;gap:10px;margin:8px 0 2px;padding:7px 12px;border-radius:10px;font-weight:700;font-size:17px;cursor:default;user-select:none}.stat i{width:12px;height:12px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
-.st-grn{background:#3ddc6f;color:#0b3d1c}.st-yel{background:#ffd23f;color:#4a3500}.st-red{background:#e5484d;color:#fff}
+.st-grn{background:#3ddc6f;color:#0b3d1c}.st-yel{background:#ffd23f;color:#4a3500}.st-red{background:#e5484d;color:#fff}.st-org{background:#ff8a1f;color:#3d1d00}.pill.p-lim{background:#ffe1c2;color:#8a3d00}
 .hero .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .hero .pill{background:rgba(255,255,255,.16);color:#fff}
 .hero .pill.p-off{background:var(--fel)}
@@ -491,9 +491,9 @@ function runReminders(){/* simulerar utskick av påminnelser kl 08.00 */
   const sent=new Set(db.sentRem);let c=0;
   db.maint.forEach(m=>{if(m.hide)return;const n=mNext(m);if(n.st==='ok')return;const key=m.id+'@'+(m.u==='timmar'?m.lastH:m.last);if(sent.has(key))return;sent.add(key);c++;
     const o=O(m.obj);const R=db.users.filter(u=>u.objs.includes(o.id)&&!u.admin&&!u.fa);const SA=samoFor(o);const txt=`Påminnelse: ${m.n} på ${lbl(o)} ${nm(o)}, ${n.txt}`;
-    if(m.to!=='fa'&&R.length)R.forEach(u=>sendTo(u,txt,'',1));else if(o.resp)sendTo(U(o.resp),txt,'fordonsansvarig',1);else if(SA.length)SA.forEach(u=>sendTo(u,txt,'samordnare',1));else{const a=db.users.find(u=>u.admin);if(a)sendTo(a,txt,'Admin',1)}});
+    if(m.to!=='fa'&&R.length)R.forEach(u=>sendTo(u,txt,'',1));else if(o.resp)sendTo(U(o.resp),txt,'fordonsansvarig',1);else if(carOf(o))sendTo(carOf(o),txt,'bilansvarig',1);else if(SA.length)SA.forEach(u=>sendTo(u,txt,'samordnare',1));else{const a=db.users.find(u=>u.admin);if(a)sendTo(a,txt,'Admin',1)}});
   db.objs.forEach(o=>{if(o.oos)return;['V','M','Å','S'].forEach(k=>{if(k==='S'?!(sOn(o)&&shows(o,'S')):!(shows(o,k)&&active(o,k).length))return;const st=ctrlState(o,k);if(st==='ok')return;const key=o.id+':'+k+'@'+iso(ctrlDue(o,k));if(sent.has(key))return;sent.add(key);
-    const R=db.users.filter(u=>u.objs.includes(o.id)&&!u.admin&&!u.fa);const txt=`Påminnelse: ${KN[k]} på ${lbl(o)} ${nm(o)} ${st==='late'?'är försenad':'ska göras idag'} (${kremTxt(o,k).toLowerCase()})`;(R.length?R:[o.resp&&U(o.resp)].filter(x=>x&&x.id)).forEach(u=>sendTo(u,txt,'',1))})});
+    const R=db.users.filter(u=>u.objs.includes(o.id)&&!u.admin&&!u.fa);const txt=`Påminnelse: ${KN[k]} på ${lbl(o)} ${nm(o)} ${st==='late'?'är försenad':'ska göras idag'} (${kremTxt(o,k).toLowerCase()})`;(R.length?R:[o.resp&&U(o.resp),carOf(o),...samoFor(o)].filter(x=>x&&x.id).slice(0,1)).forEach(u=>sendTo(u,txt,'',1))})});
   db.sentRem=[...sent];
 }
 
@@ -529,9 +529,10 @@ let tt;function toast(m){clearTimeout(tt);let el=document.querySelector('.toast'
 
 /* ---------- vyer ---------- */
 const TITLES={list:'Fordon',veh:'',run:'',fel:'Felanmälningar',todo:'Att göra',maint:'Underhåll',mer:'Mer',log:'Historik',settings:'Inställningar',vmaint:'Underhåll',medit:'Underhåll',report:'Felanmälan',users:'Användare',uedit:'Person',objs:'Fordon och redskap',wpedit:'Verksamhet',wps:'Verksamheter',tpls:'Mallar',tpl:'Mall',notes:'Notiser och mejl',mypref:'Mina inställningar',krem:'Påminnelser',about:'Om prototypen',meter:'Drifttimmar'};
-function stInfo(o){if(o.oos)return ['red','Ur drift'];const n=openFel(o).filter(f=>f.kind==='fel').length;if(n)return ['red',n+' fel'];const late=['V','M','Å'].some(k=>active(o,k).length&&ctrlState(o,k)==='late');return late?['yel','Kontroll försenad']:['grn','OK']}
+const limOf=o=>openFel(o).filter(f=>f.usable==='Begränsat');const hardFel=o=>openFel(o).filter(f=>f.kind==='fel'&&f.usable!=='Begränsat');
+function stInfo(o){if(o.oos)return ['red','Ur drift'];const n=hardFel(o).length;if(n)return ['red',n+' fel'];if(limOf(o).length)return ['org','Kan användas, begränsat'];const late=['V','M','Å'].some(k=>active(o,k).length&&ctrlState(o,k)==='late');return late?['yel','Kontroll försenad']:['grn','OK']}
 const stBadge=o=>{const [c,t]=stInfo(o);return `<div class="stat st-${c}" role="status"><i></i>Status - ${t}</div>`};
-function stPill(o){if(o.oos)return '<span class="pill p-off">Ur drift</span>';const n=openFel(o).filter(f=>f.kind==='fel').length;if(n)return `<span class="pill p-fel">${n} ${n===1?'fel':'fel'}</span>`;const late=['V','M','Å'].some(k=>active(o,k).length&&ctrlState(o,k)==='late');return late?'<span class="pill p-warn">Kontroll försenad</span>':'<span class="pill p-ok">OK</span>'}
+function stPill(o){if(o.oos)return '<span class="pill p-off">Ur drift</span>';const n=hardFel(o).length;if(n)return `<span class="pill p-fel">${n} fel</span>`;if(limOf(o).length)return '<span class="pill p-lim">Begränsat</span>';const late=['V','M','Å'].some(k=>active(o,k).length&&ctrlState(o,k)==='late');return late?'<span class="pill p-warn">Kontroll försenad</span>':'<span class="pill p-ok">OK</span>'}
 function vList(){
   const so=servOnly();{const c=k=>vis().filter(o=>o.kind===k).length,ot=kindF==='fordon'?'utrustning':'fordon';if(!c(kindF)&&c(ot))kindF=ot}let L=vis().filter(o=>o.kind===kindF).sort(byL);
   if(q)L=L.filter(o=>(o.id+' '+o.name+' '+o.reg+' '+o.type+' '+o.team).toLowerCase().includes(q.toLowerCase()));
@@ -565,7 +566,7 @@ function vVeh(){
 }
 const felTit=f=>f.title||(x=>x.length>48?x.slice(0,46).trim()+'…':x)(f.txt.split(/[:.,]/)[0].trim()||f.cat||'Fel');
 function felCard(f){const o=O(f.obj);const t=felTit(f);const showTxt=f.txt.replace(/[.\s]+$/,'')!==t;return `<div class="fel">${f.photo?photoHTML(f.photo):`<span class="thumb" style="display:grid;place-items:center;color:var(--mut)">${ic(f.kind==='skada'?'dmg':'alert','width:26px;height:26px')}</span>`}<div>
-  <div class="row" style="align-items:flex-start"><b class="ftit">${esc(t)}</b>${f.status==='Öppen'?(f.usable==='Nej'?'<span class="pill p-off">Ur drift</span>':f.usable==='Begränsat'?'<span class="pill p-warn">Begränsat</span>':''):'<span class="pill p-ok">Åtgärdad</span>'}</div>
+  <div class="row" style="align-items:flex-start"><b class="ftit">${esc(t)}</b>${f.status==='Öppen'?(f.usable==='Nej'?'<span class="pill p-off">Ur drift</span>':f.usable==='Begränsat'?'<span class="pill p-lim">Begränsat</span>':''):'<span class="pill p-ok">Åtgärdad</span>'}</div>
   <div class="fobj"><span class="plate sm${isReg(o)?'':' nr'}">${esc(lbl(o))}</span><span>${esc(nm(o))}</span></div>${showTxt?`<p>${esc(f.txt)}</p>`:''}<div class="mut">${fd(f.d)} · ${esc(U(f.by).n)} · ${esc(f.src)}${f.loc?' · '+esc(f.loc):''}${f.fixed?` · åtgärdad av ${esc(f.fixed)}`:''}</div>
   ${!f.photo&&f.status==='Öppen'?'<div class="note">Inget foto bifogat</div>':''}
   ${f.status==='Öppen'&&canManage()?`<div style="margin-top:8px"><button class="btn sm" data-a="fix" data-id="${f.id}">Markera åtgärdad</button></div>`:''}</div></div>`}
@@ -1078,14 +1079,14 @@ const A={
   respedit:d=>{const w=db.wps[cur().id];const x=+d.i<0?'':db.subs[w][+d.i];const os=scopeObjs(w,x);const where=x?esc(x)+' i '+esc(w):'hela '+esc(w);
     const fas=db.users.filter(u=>!u.admin&&(u.fa||u.wp===w)).sort((a,b)=>(b.fa-a.fa)||a.n.localeCompare(b.n,'sv'));const cand=db.users.filter(u=>!u.admin&&u.wp===w).sort((a,b)=>a.n.localeCompare(b.n,'sv'));const sa=samoOf(w,x);
     modal=`<h2>Ansvariga för ${where}</h2><p class="mut" style="margin-top:-4px">Gäller ${os.length} objekt${x?'':' i alla underavdelningar'}.</p>
-    <div class="field"><label for="rfa">Fordonsansvarig</label><select id="rfa">${(R=>(R.length>1?`<option value="" selected>Olika i dag (${R.map(id=>esc(U(id).n)).join(', ')})</option>`:'')+`<option value="-" ${R.length?'':'selected'}>Ingen vald</option>`)([...new Set(os.map(o=>o.resp).filter(Boolean))])}${fas.map(u=>`<option value="${u.id}" ${(R=>R.length===1&&R[0]===u.id?'selected':'')([...new Set(os.map(o=>o.resp).filter(Boolean))])}>${esc(u.n)}${u.fa?'':' (blir fordonsansvarig)'}</option>`).join('')}</select><small class="mut">Sätts som ansvarig på ${os.length===1?'objektet':'alla '+os.length+' objekt'}. Kan lämnas tom om det finns en samordnare.</small></div>
+    <div class="field"><label for="rfa">Fordonsansvarig</label><select id="rfa">${(R=>(R.length>1?`<option value="" selected>Olika i dag (${R.map(id=>esc(U(id).n)).join(', ')})</option>`:'')+`<option value="-" ${R.length?'':'selected'}>Ingen vald</option>`)([...new Set(os.map(o=>o.resp).filter(Boolean))])}${fas.map(u=>`<option value="${u.id}" ${(R=>R.length===1&&R[0]===u.id?'selected':'')([...new Set(os.map(o=>o.resp).filter(Boolean))])}>${esc(u.n)}${u.fa?'':' (blir fordonsansvarig)'}</option>`).join('')}</select><small class="mut">Sätts som ansvarig på ${os.length===1?'objektet':'alla '+os.length+' objekt'}. Kan lämnas tom om fordonen har en samordnare eller bilansvarig.</small></div>
     <div class="field"><label for="rsa">Samordnare</label><select id="rsa"><option value="-" ${sa.length?'':'selected'}>Ingen vald${x?' (samma som hela verksamheten)':''}</option>${cand.map(u=>`<option value="${u.id}" ${sa.length===1&&sa[0].id===u.id?'selected':''}>${esc(u.n)}</option>`).join('')}</select><small class="mut">Får mejl vid skador och fel på personbilar, lätta lastbilar och bussar${x?' i '+esc(x):''}.</small></div>
     <div class="acts"><button class="btn pri" data-a="respsave" data-i="${d.i}">Spara</button><button class="btn" data-a="mclose">Avbryt</button></div>`;render()},
   respsave:d=>{const w=db.wps[cur().id];const x=+d.i<0?'':db.subs[w][+d.i];const os=scopeObjs(w,x,1);const fa=val('rfa'),sa=val('rsa');const msg=[];
     const snap=JSON.stringify({o:db.objs,u:db.users});
     if(fa==='-'){os.forEach(o=>o.resp='');msg.push('Ingen fordonsansvarig')}else if(fa){const u=U(fa);if(!u.fa){u.fa=true}os.forEach(o=>{o.resp=fa;if(!u.objs.includes(o.id))u.objs.push(o.id)});msg.push(u.n+' är fordonsansvarig för '+os.length+' objekt')}
     if(sa){samoOf(w,x).forEach(u=>{if(u.id!==sa){u.samo=false;u.samoSub=''}});if(sa!=='-'){const u=U(sa);u.samo=true;u.samoSub=x;msg.push(u.n+' är samordnare')}else msg.push('Samordnaren är borttagen')}
-    const miss=scopeObjs(w,x).filter(o=>!o.resp&&!samoFor(o).length);if(miss.length){const S=JSON.parse(snap);db.objs=S.o;db.users=S.u;toast(`${miss.length} ${miss.length===1?'fordon':'fordon'} skulle sakna både fordonsansvarig och samordnare (t.ex. ${lbl(miss[0])} i ${miss[0].team||'ingen avdelning'}). Välj minst en av dem.`);return}
+    const miss=scopeObjs(w,x).filter(o=>!o.resp&&!samoFor(o).length&&!carOf(o));if(miss.length){const S=JSON.parse(snap);db.objs=S.o;db.users=S.u;toast(`${miss.length} fordon skulle sakna ansvarig (fordonsansvarig, samordnare eller bilansvarig) (t.ex. ${lbl(miss[0])} i ${miss[0].team||'ingen avdelning'}). Välj någon, eller sätt en bilansvarig på fordonet.`);return}
     modal=null;save();render();toast(msg.length?msg.join('. ')+'.':'Inget ändrades.')},
   dobulk:()=>{const w=db.wps[cur().id];const L=bulkObjs(w);L.forEach(o=>{if(o.type!==bulk.t){o.type=bulk.t;o.off=[]}});if(bulk.t&&db.wpTpls[w]&&!db.wpTpls[w].includes(bulk.t))db.wpTpls[w].push(bulk.t);modal=null;save();render();toast(`${L.length} objekt använder nu ${bulk.t||'bara skadekontroll'}.`)},
   dowpdel:()=>{const i=cur().id,w=db.wps[i];db.wps.splice(i,1);if(adminWp===w)adminWp='';delete db.subs[w];delete db.wpTpls[w];db.users.forEach(u=>{if(u.wp===w){u.wp='';u.sub=''}});modal=null;save();back();toast(w+' är borttagen.')},wps:()=>go('wps'),
