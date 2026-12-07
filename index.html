@@ -243,7 +243,7 @@ table.dt{border-collapse:collapse;width:100%;font-size:15px}
 .dfeed li:last-child button{border-bottom:0}.dfeed button:hover{background:var(--panel)}
 .dfeed i{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--mut)}
 .dfeed small{display:block;color:var(--mut);font-size:13px}.dfeed time{color:var(--mut);font-size:13px;white-space:nowrap}
-.c-fel,.c-off{background:var(--fel)!important}.c-tq{background:var(--green)!important}.c-ok{background:var(--ok)!important}
+.c-fel,.c-off{background:var(--fel)!important}.c-warn{background:#e0a100!important}.c-tq{background:var(--green)!important}.c-ok{background:var(--ok)!important}
 .dfig{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:14px;color:var(--mut)}.dfig .dnum{display:block;font-size:30px}
 .dchart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:150px;margin-top:12px}
 .dcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;font-size:12px;color:var(--mut)}
@@ -973,18 +973,26 @@ function dKpis(L){const A=dActs(L);const ps=lastSeen();const ids=new Set(L.map(o
   const ml=A.filter(x=>x.f==='maint'&&!x.soon).length,ms=A.filter(x=>x.f==='maint'&&x.soon).length;
   const K=[['off',oos,'Ur drift',`av ${L.length} ${kinds(L)}`,'oos'],['org',lim,'Kan användas, begränsat',lim?'kör med försiktighet':'inga just nu','lim'],['tq',nyS,'Nya skador sedan senast','sedan '+fmtTs(ps),'new'],['yel',kt.length,'Kontroller försenade',kt.length?`vecka ${kv} · övriga ${km}`:'alla i tid','ktrl'],...(fa?[['yel',ml,'Underhåll försenat',`+ ${ms} snart`,'maint']]:[])];
   return `<div class="dkpis" style="--n:${K.length}">${K.map(([c,n,l,d,k])=>`<button class="dk k-${c}${n?'':' zero'}" data-a="dkpi" data-k="${k}"><span class="dnum">${n}</span><span class="dl">${l}</span><span class="dd">${esc(d)}</span></button>`).join('')}</div>`}
-function dFeed(L){const ids=new Set(L.map(o=>o.id));const ps=lastSeen();const K={'Felanmälan':'fel','Skada registrerad':'tq','Ur drift':'off','Åter i drift':'ok','Åtgärdat':'ok','Underhåll utfört':'ok'};
-  const E=db.logs.filter(l=>K[l.k]&&ids.has(l.obj)&&fTs(l)>ps).sort((a,b)=>fTs(b)-fTs(a));
-  const bad=E.some(l=>['fel','tq','off'].includes(K[l.k]));
-  if(!E.length)return pepH(PEP[pepI],1);
-  return `<ul class="dfeed">${E.map(l=>{const o=O(l.obj);const t=new Date(fTs(l));return `<li><button data-a="dopen" data-id="${o.id}"><i class="c-${K[l.k]}"></i><span><b>${esc(lbl(o))}</b> ${esc(l.k.toLowerCase())}: ${esc(l.txt)}<small>${esc(nm(o))} · ${esc(o.team||'')} · ${esc(U(l.by).n)}</small></span><time>${l.ts?fmtTs(l.ts):WD[t.getDay()]+' '+fd(t)}</time></button></li>`}).join('')}</ul>${E.length<5?pepH(bad?'Tack för att ni rapporterar! Varje anmälan gör vagnparken säkrare.':PEP[pepI]):''}`}
+const HOL={};function holidays(y){if(HOL[y])return HOL[y];const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;
+  const E=new Date(y,mo-1,da);const S=new Set(['01-01','01-06','05-01','06-06','12-24','12-25','12-26','12-31']);const k2=x=>String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  [-2,1,39].forEach(n=>S.add(k2(addD(E,n))));for(let dd=19;dd<=25;dd++){const x=new Date(y,5,dd);if(x.getDay()===5)S.add(k2(x))}return HOL[y]=S}
+const workday=d=>{const w=d.getDay();if(w===0||w===6)return false;return !holidays(d.getFullYear()).has(String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))};
+const wdSince=t=>{const d0=new Date(t);d0.setHours(0,0,0,0);let n=0;for(let d=addD(d0,1);d<=today;d=addD(d,1))if(workday(d))n++;return n};
+const NOTDAYS=2;
+function dNotes(L){const ids=new Set(L.map(o=>o.id));const out=[];const fresh=t=>wdSince(t)<=NOTDAYS;
+  db.fel.forEach(f=>{if(f.status!=='Öppen'||!ids.has(f.obj)||!fresh(fTs(f)))return;const o=O(f.obj);if(o.oos&&f.usable==='Nej')return;const sk=isSkada(f);out.push({o,ts:fTs(f),c:sk?'tq':'fel',t:sk?'Ny skada':/kontroll/i.test(f.src)?'Brist i '+f.src.toLowerCase():'Felanmälan',txt:felTit(f),by:f.by,rep:1})});
+  L.forEach(o=>{if(o.oos&&fresh(pd(o.oos.d).getTime()+12*36e5)){const lg=db.logs.filter(l=>l.obj===o.id&&l.k==='Ur drift').sort((a,b)=>fTs(b)-fTs(a))[0];out.push({o,ts:lg?fTs(lg):pd(o.oos.d).getTime()+12*36e5,c:'off',t:'Ur drift',txt:o.oos.why,by:o.oos.by,rep:1})}
+    if(o.oos)return;['V','M','Å','S'].forEach(k=>{if(k==='S'?!(sOn(o)&&shows(o,'S')):!active(o,k).length)return;if(ctrlState(o,k)!=='late')return;const due=addD(ctrlDue(o,k),1);if(!fresh(due.getTime()))return;out.push({o,ts:due.getTime(),c:'warn',t:KN[k]+' försenad',txt:'Skulle gjorts '+fdw(addD(due,-1)),day:1})})});
+  return out.sort((a,b)=>b.ts-a.ts)}
+function dFeed(L){const E=dNotes(L);if(!E.length)return pepH(PEP[pepI],1);const rep=E.some(x=>x.rep);
+  return `<ul class="dfeed">${E.map(x=>{const t=new Date(x.ts);return `<li><button data-a="dopen" data-id="${x.o.id}"><i class="c-${x.c}"></i><span><b>${esc(lbl(x.o))}</b> ${esc(x.t.toLowerCase())}: ${esc(x.txt)}<small>${esc(nm(x.o))} · ${esc(x.o.team||'')}${x.by?' · '+esc(U(x.by).n):''}</small></span><time>${x.day?WD[t.getDay()]+' '+fd(t):fmtTs(x.ts)}</time></button></li>`}).join('')}</ul>${rep?pepH('Tack för att ni rapporterar! Varje anmälan gör vagnparken säkrare.'):''}`}
 const plural=(n,a,b)=>n===1?a:b;
 function pgOv(){const L=dScope();const A=dActs(L);const st=dStats(L);const M=vLogIdx();
   const top=Object.entries(st.S.filter(f=>yr(f.d)===today.getFullYear()).reduce((a,f)=>(a[f.obj]=(a[f.obj]||0)+1,a),{})).map(([id,n])=>({o:O(id),n})).filter(x=>x.o).sort((a,b)=>b.n-a.n||byL(a.o,b.o)).slice(0,3);
   const miss=L.filter(o=>!o.oos).map(o=>({o,n:missed(o,M)})).filter(x=>x.n).sort((a,b)=>b.n-a.n||byL(a.o,b.o)).slice(0,3);
   return `${dKpis(L)}
   <div class="dg2"><section class="dcard fix"><h3>Behöver åtgärd <small>${A.length?A.length+' st, allvarligast först':''}</small></h3><div class="dfixb">${actTable(A,0,1)}</div></section>
-  <section class="dcard fix"><h3>Nya notiser <small>sedan ${fmtTs(lastSeen())}</small></h3><div class="dfixb">${dFeed(L)}</div></section></div>
+  <section class="dcard fix"><h3>Nya notiser <small>ligger kvar 2 arbetsdagar eller tills de är åtgärdade</small></h3><div class="dfixb">${dFeed(L)}</div></section></div>
   <h2 class="dh2">Statistik</h2>
   <div class="dg3"><section class="dcard"><h3>Skador per månad ${today.getFullYear()}</h3><div class="dfig"><div><span class="dnum">${st.thisM}</span>i ${MN[today.getMonth()]} <small>(förra månaden ${st.prevM})</small></div><div><span class="dnum">${st.thisY}</span>i år <small>(i fjol samma period ${st.lastYSame})</small></div></div>${chartM(st.per)}<p class="dnote">Skador = kaross, glas och däck som anmälts via skadeformuläret.</p></section>
   <section class="dcard"><h3>Mest skadedrabbade <small>i år</small></h3>${topRows(top,n=>plural(n,' skada',' skador'))}</section>
